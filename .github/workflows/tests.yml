@@ -26,8 +26,13 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14"]
+        # GitHub has few macOS runners, and four jobs waiting for them often
+        # time out before any starts, so macOS runs the newest Python only.
+        include:
+          - os: macos-latest
+            python-version: "3.14"
       fail-fast: false
 
     runs-on: ${{ matrix.os }}
