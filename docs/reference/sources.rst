@@ -24,6 +24,11 @@ Bibliographical Sources
 * Bates, David S. "Jumps and stochastic volatility: Exchange rate processes implicit in Deutsche Mark options." The Review of Financial Studies 9, no. 1 (1996): 69-107.
 * Hagan, Patrick S., Deep Kumar, Andrew S. Lesniewski, and Diana E. Woodward. "Managing smile risk." Wilmott Magazine (2002): 84-108.
 * Andersen, Leif. "Simple and efficient simulation of the Heston stochastic volatility model." Journal of Computational Finance 11, no. 3 (2008): 1-42.
+* Bayer, Christian, Peter Friz, and Jim Gatheral. "Pricing under rough volatility." Quantitative Finance 16, no. 6 (2016): 887-904.
+* Bennedsen, Mikkel, Asger Lunde, and Mikko S. Pakkanen. "Hybrid scheme for Brownian semistationary processes." Finance and Stochastics 21, no. 4 (2017): 931-965.
+* El Euch, Omar, and Mathieu Rosenbaum. "The characteristic function of rough Heston models." Mathematical Finance 29, no. 1 (2019): 3-38.
+* Gatheral, Jim. "Efficient simulation of affine forward variance models." Risk (2022).
+* Weideman, J. Andre C., and Lloyd N. Trefethen. "Parabolic and hyperbolic contours for computing the Bromwich integral." Mathematics of Computation 76, no. 259 (2007): 1341-1356.
 * Ho, Thomas SY, and Sang-Bin Lee. "Term structure movements and pricing interest rate contingent claims." The Journal of Finance 41, no. 5 (1986): 1011-1029.
 * Longstaff, Francis A., and Eduardo S. Schwartz. "Interest rate volatility and the term structure: A two-factor general equilibrium model." The Journal of Finance 47, no. 4 (1992): 1259-1282.
 * Hull, John, and Alan White. "Numerical procedures for implementing term structure models II: Two-factor models." The Journal of Derivatives 2, no. 2 (1994): 37-48.

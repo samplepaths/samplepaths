@@ -57,6 +57,8 @@ from .multivariate import (
     CorrelatedBrownianMotions,
     HestonModel,
     HullWhiteTwoFactorModel,
+    RoughBergomiModel,
+    RoughHestonModel,
     SABRModel,
     TwoFactorCoxIngersollRossModel,
 )
@@ -139,6 +141,8 @@ __all__ = [
     "CorrelatedBrownianMotions",
     "HestonModel",
     "HullWhiteTwoFactorModel",
+    "RoughBergomiModel",
+    "RoughHestonModel",
     "SABRModel",
     "TwoFactorCoxIngersollRossModel",
     # noise

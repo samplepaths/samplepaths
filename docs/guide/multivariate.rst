@@ -23,6 +23,10 @@ Overview
      - a price with jumps and its variance
    * - :py:class:`~samplepaths.multivariate.SABRModel`
      - a forward and its volatility
+   * - :py:class:`~samplepaths.multivariate.RoughBergomiModel`
+     - a price and its rough, lognormal variance
+   * - :py:class:`~samplepaths.multivariate.RoughHestonModel`
+     - a price and its rough variance, which reverts to a mean
    * - :py:class:`~samplepaths.multivariate.HullWhiteTwoFactorModel`
      - an interest rate and the factor which moves its level
    * - :py:class:`~samplepaths.multivariate.TwoFactorCoxIngersollRossModel`
@@ -195,6 +199,19 @@ become negative, to 1, a lognormal model. ``volvol`` is :math:`\nu`,
 The volatility is exact. For ``beta`` strictly between 0 and 1 the forward
 uses the Euler method, and a forward which reaches zero stays there.
 
+Rough volatility
+----------------
+
+A :py:class:`~samplepaths.multivariate.RoughBergomiModel` and a
+:py:class:`~samplepaths.multivariate.RoughHestonModel` have a variance which
+is rougher than a Brownian motion, as that of market prices is. See
+:doc:`multivariate/rough`.
+
+.. toctree::
+    :hidden:
+
+    multivariate/rough
+
 Interest rate models with two factors
 -------------------------------------
 
@@ -253,11 +270,11 @@ Sampling at chosen times
 ------------------------
 
 ``sample_at(times)`` generates a realization at increasing times of your
-choice for all of these processes. The result has one row per component and
-one column per time. The price of a Heston or a Bates model and the forward
-of a SABR model need short steps to be accurate; the other values are exact,
-those of a two-factor Hull-White model included, whose ``sample()`` uses the
-Euler-Maruyama method. Its drift must then be a number. See :doc:`exact`.
+choice for all of these processes but the rough Heston model. The result has
+one row per component and one column per time. The price of a Heston, a Bates
+or a rough Bergomi model and the forward of a SABR model need short steps to
+be accurate; the other values are exact, those of a two-factor Hull-White
+model included, whose ``sample()`` uses the Euler-Maruyama method. Its drift must then be a number. See :doc:`exact`.
 
 .. code-block:: python
 
@@ -272,7 +289,7 @@ Many realizations
 All of them generate their realizations together and accept ``workers``.
 With 14 threads, 100,000 realizations of 64 increments take 10 milliseconds
 for two correlated Brownian motions, 24 for a two-factor Hull-White model,
-30 for a SABR model and 39 for a Heston model. The Heston, the Bates and the
-two-factor Cox-Ingersoll-Ross models and, for ``beta`` between 0 and 1, the
-SABR model advance step by step, and use at most six threads, one for every
-5000 realizations. See :doc:`paths` and :doc:`performance`.
+30 for a SABR model and 39 for a Heston model. The Heston, the Bates, the rough
+Heston and the two-factor Cox-Ingersoll-Ross models and, for ``beta`` between
+0 and 1, the SABR model advance step by step, and use at most six threads,
+one for every 5000 realizations. See :doc:`paths` and :doc:`performance`.

@@ -12,6 +12,8 @@ Sampling
   Their column in :doc:`/guide/performance/timings` is empty, although all
   of them support it since it was measured. Measure the whole table again on
   an idle machine, so that its numbers stay comparable.
+* **Measure the rough volatility models** on the same occasion. They are
+  missing from :doc:`/guide/performance/timings`.
 * **Quasi-random and antithetic sampling.** For Monte Carlo estimates,
   reducing the variance gives more accuracy per realization than more speed.
   It needs a decision on the interface first: an argument of
@@ -29,7 +31,6 @@ Models
 Models which ``stochastic-rs`` has and ``samplepaths`` does not, to add when
 someone asks for them:
 
-* rough volatility: the rough Bergomi and the rough Heston models
 * further jump and Lévy processes: CGMY, tempered stable, bilateral gamma
 * multi-factor volatility models, and correlated fractional processes
 

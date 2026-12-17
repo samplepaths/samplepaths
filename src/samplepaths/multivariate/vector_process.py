@@ -50,6 +50,14 @@ class VectorProcess(BaseTimeProcess):
             raise ValueError(f"Correlation must be between -1 and 1; got {value}.")
         return float(value)
 
+    @staticmethod
+    def _check_rough_hurst(value: float) -> float:
+        """Check the Hurst parameter of a rough model and return it as a float."""
+        check_numeric(value=value, name="Hurst")
+        if not 0 < value <= 0.5:
+            raise ValueError(f"Hurst value must be in the interval (0, 1/2]; got {value}.")
+        return float(value)
+
     def _wiener_increments(
         self,
         n: int,
