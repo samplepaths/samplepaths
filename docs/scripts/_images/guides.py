@@ -20,19 +20,11 @@ from .helpers import plt
 
 
 def make_branding(output: Path) -> None:
-    """Generate the logo and the banner of the documentation."""
+    """Generate the banner of the documentation."""
     rng = np.random.default_rng(7)
 
-    # Logo: three sample paths in a square, without axes.
-    fig, ax = plt.subplots(1, 1, figsize=(1.6, 1.6))
-    bm = BrownianMotion(rng=rng)
-    for width in (2.6, 2.6, 2.6):
-        ax.plot(np.linspace(0, 1, 49), bm.sample(48), linewidth=width, solid_capstyle="round")
-    ax.set_axis_off()
-    fig.subplots_adjust(left=0.04, right=0.96, bottom=0.04, top=0.96)
-    fig.savefig(output / "logo.svg")
-    plt.close(fig)
-    print("logo.svg saved")
+    # An earlier logo took the first numbers; skip them to keep the banner.
+    rng.standard_normal(3 * 48)
 
     # Banner: many realizations of one process with their quantile bands.
     n, paths = 400, 400
