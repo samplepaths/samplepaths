@@ -19,6 +19,7 @@ Documentation
   :doc:`/guide/continuous/jumps`, the comparison with ``stochastic-rs`` in
   :doc:`/project/comparison/speed` and :doc:`/project/comparison/agreement`, and this changelog
   has one page per minor version.
+* The package has a new logo.
 
 Project
 ~~~~~~~

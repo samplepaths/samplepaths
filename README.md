@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/samplepaths/samplepaths/master/docs/_static/logo.png" alt="" width="96" align="right">
+
 # samplepaths
 
 [![Tests](https://github.com/samplepaths/samplepaths/actions/workflows/tests.yml/badge.svg)](https://github.com/samplepaths/samplepaths/actions/workflows/tests.yml)

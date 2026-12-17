@@ -109,6 +109,16 @@ Continuous integration
 * ``SECURITY.md`` sends reports to the private vulnerability reporting of
   GitHub, which is a setting of the repository and must stay enabled.
 
+The logo
+--------
+
+``docs/_static/logo.svg`` is written by hand: three paths which start at the
+same point. The other files are renderings of it, to make again when it
+changes: ``logo.png`` for the README, as PyPI does not show every SVG;
+``avatar.png``, without rounded corners, for the organization on GitHub; and
+``social-preview.png`` for links to the repository. The last two are uploaded
+by hand in the settings of the organization and of the repository.
+
 Known limits
 ------------
 
