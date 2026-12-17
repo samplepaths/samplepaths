@@ -97,6 +97,11 @@ return one row per component and one column per time:
        :py:class:`~samplepaths.multivariate.BatesModel`
      - the variance is exact; the price is as accurate as the longest step
        is short
+   * - :py:class:`~samplepaths.multivariate.SABRModel`
+     - the volatility is exact; the forward is as accurate as the longest
+       step is short
+   * - :py:class:`~samplepaths.multivariate.HullWhiteTwoFactorModel`
+     - exact, with a drift which is a number
 
 When the first time is not zero, the realization has no value for time zero
 and starts with the value at the first time. A parameter given as a function

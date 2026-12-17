@@ -253,9 +253,11 @@ Sampling at chosen times
 ------------------------
 
 ``sample_at(times)`` generates a realization at increasing times of your
-choice for the correlated Brownian motions and the Heston, Bates and
-two-factor Cox-Ingersoll-Ross models. The result has one row per component
-and one column per time. See :doc:`exact`.
+choice for all of these processes. The result has one row per component and
+one column per time. The price of a Heston or a Bates model and the forward
+of a SABR model need short steps to be accurate; the other values are exact,
+those of a two-factor Hull-White model included, whose ``sample()`` uses the
+Euler-Maruyama method. Its drift must then be a number. See :doc:`exact`.
 
 .. code-block:: python
 

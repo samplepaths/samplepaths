@@ -8,9 +8,10 @@ the :doc:`changelog`; when new work is found or put off, add it here.
 Sampling
 --------
 
-* **Sampling at chosen times for the SABR and the two-factor Hull-White
-  models.** Both need their step loop written for unequal steps. See
-  :doc:`decisions` for why they were left out.
+* **Measure** ``sample_at()`` **of the processes with several components.**
+  Their column in :doc:`/guide/performance/timings` is empty, although all
+  of them support it since it was measured. Measure the whole table again on
+  an idle machine, so that its numbers stay comparable.
 * **Quasi-random and antithetic sampling.** For Monte Carlo estimates,
   reducing the variance gives more accuracy per realization than more speed.
   It needs a decision on the interface first: an argument of

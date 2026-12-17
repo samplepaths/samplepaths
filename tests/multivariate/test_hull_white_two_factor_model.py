@@ -5,6 +5,10 @@ import numpy as np
 import pytest
 
 from samplepaths.multivariate import HullWhiteTwoFactorModel as ProcessType
+from samplepaths.multivariate._hull_white_two_factor_model.exact import (
+    factor_response,
+    step_covariances,
+)
 
 KWARGS: dict[str, Any] = {
     "speed": 1.5,
@@ -73,9 +77,99 @@ def test_sample_values() -> None:
     )
 
 
-def test_sample_at_is_not_supported() -> None:
+def test_sample_at_shape() -> None:
+    instance = ProcessType(**KWARGS)
+
+    assert instance.sample_at(np.array([0.0, 0.5, 2.0])).shape == (2, 3)
+    assert instance.sample_at([0.5, 2.0]).shape == (2, 2)
+
+
+@pytest.mark.parametrize("times", [[], [1.0, 0.5], [-1.0, 1.0], [0.5, 0.5], [[0.0, 1.0]]])
+def test_sample_at_invalid_times(times: Any) -> None:
+    with pytest.raises(ValueError):
+        ProcessType(**KWARGS).sample_at(times)
+
+
+def test_sample_at_is_reproducible() -> None:
+    first = ProcessType(**KWARGS, rng=np.random.default_rng(5)).sample_at([0.1, 0.4, 3.0])
+    again = ProcessType(**KWARGS, rng=np.random.default_rng(5)).sample_at([0.1, 0.4, 3.0])
+
+    np.testing.assert_array_equal(first, again)
+
+
+def test_sample_at_needs_a_constant_drift() -> None:
     with pytest.raises(NotImplementedError):
-        ProcessType(**KWARGS).sample_at(np.array([0.0, 0.5, 1.0]))
+        ProcessType(**{**KWARGS, "drift": lambda t: 0.5}).sample_at([0.0, 1.0])
+
+
+def test_sample_at_invalid_initial() -> None:
+    with pytest.raises(TypeError):
+        ProcessType(**KWARGS).sample_at_with_initial([0.0, 1.0], initial="a")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("factor_speed", [0.8, 1.5, 1.5 + 1e-9, 6.0])
+@pytest.mark.parametrize("step", [0.001, 0.5, 4.0])
+def test_exact_step_is_that_of_the_matrix_exponential(factor_speed: float, step: float) -> None:
+    from scipy.linalg import expm
+
+    instance = ProcessType(**{**KWARGS, "factor_speed": factor_speed})
+    noise = np.array([[0.09, -0.024], [-0.024, 0.04]])
+    matrix = np.array([[-1.5, 1.0], [0.0, -factor_speed]])
+
+    # Van Loan (1978): the covariance is a block of a matrix exponential. It
+    # is taken over a short step and composed, as it overflows for long ones.
+    parts = 64
+    blocks = expm(np.block([[-matrix, noise], [np.zeros((2, 2)), matrix.T]]) * step / parts)
+    decay = blocks[2:, 2:].T
+    part = decay @ blocks[:2, 2:]
+    covariance = np.zeros((2, 2))
+    for _ in range(parts):
+        covariance = decay @ covariance @ decay.T + part
+
+    rate, shared, factor = step_covariances(instance, np.array([step]))
+    np.testing.assert_allclose([rate[0], shared[0], factor[0]], covariance[[0, 0, 1], [0, 1, 1]])
+    np.testing.assert_allclose(
+        factor_response(1.5, factor_speed, np.array([step]))[0], expm(matrix * step)[0, 1]
+    )
+
+
+def test_sample_at_does_not_depend_on_the_times_in_between() -> None:
+    instance = ProcessType(**KWARGS, rng=np.random.default_rng(1))
+    direct = np.array([instance.sample_at_with_initial([2.0], 0.1)[:, -1] for _ in range(40_000)])
+    through = np.array(
+        [instance.sample_at_with_initial([0.1, 0.5, 2.0], 0.1)[:, -1] for _ in range(40_000)]
+    )
+
+    level = 0.5 / 1.5
+    for values in (direct, through):
+        np.testing.assert_allclose(
+            values.mean(axis=0), [level + (0.1 - level) * math.exp(-3.0), 0.0], atol=0.004
+        )
+    expected = [each[0] for each in step_covariances(instance, np.array([2.0]))]
+    for values in (direct, through):
+        measured = np.cov(values.T)
+        np.testing.assert_allclose(measured[[0, 0, 1], [0, 1, 1]], expected, atol=0.0008)
+
+
+def test_sample_at_agrees_with_many_small_steps() -> None:
+    from scipy.stats import ks_2samp
+
+    instance = ProcessType(**KWARGS, rng=np.random.default_rng(1))
+    exact = np.array(
+        [instance.sample_at_with_initial([0.3, 1.0], 0.1)[:, -1] for _ in range(20_000)]
+    )
+    euler = instance.sample_paths_with_initial(512, 20_000, initial=0.1)[:, :, -1]
+
+    assert ks_2samp(exact[:, 0], euler[:, 0]).pvalue > 1e-3
+    assert ks_2samp(exact[:, 1], euler[:, 1]).pvalue > 1e-3
+
+
+def test_sample_at_without_noise() -> None:
+    instance = ProcessType(speed=2.0, drift=0.06, vol=0.0, factor_vol=0.0)
+    rate, factor = instance.sample_at_with_initial([0.0, 1.0, 50.0], initial=0.01)
+
+    assert np.all(factor == 0)
+    np.testing.assert_allclose(rate, [0.01, 0.03 - 0.02 * math.exp(-2.0), 0.03])
 
 
 def test_threads_give_reproducible_realizations() -> None:
