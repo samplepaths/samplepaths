@@ -168,6 +168,11 @@ The project
    Running one version of Python on macOS instead of four was tried first
    and did not help.
 
+**A failed daily run gives one issue.**
+   The first failure opens it and the next ones comment on it until it is
+   closed. The tests on macOS are not reported, as they mostly fail for want
+   of a runner.
+
 **The version comes from the git tag.**
    It is written in no file, so a release cannot disagree with its tag.
 
