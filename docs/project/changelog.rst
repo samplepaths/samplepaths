@@ -11,6 +11,20 @@ heading "Unreleased". At a release they move to the page of their version.
 Unreleased
 ----------
 
+Realizations of ``sample()`` and ``sample_at()`` for a given seed are
+identical bit for bit to those of version 0.6.0.
+
+Added
+~~~~~
+
+* **Sampling at chosen times for all models with several components.**
+  ``sample_at()`` and ``sample_at_with_initial()`` work for
+  :py:class:`~samplepaths.multivariate.SABRModel` and
+  :py:class:`~samplepaths.multivariate.HullWhiteTwoFactorModel`, which used
+  to raise ``NotImplementedError``. The Hull-White model draws both
+  components from their exact distribution, and needs a drift which is a
+  number.
+
 Documentation
 ~~~~~~~~~~~~~
 

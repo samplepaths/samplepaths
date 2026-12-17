@@ -72,9 +72,56 @@ def test_sample_values() -> None:
     )
 
 
-def test_sample_at_is_not_supported() -> None:
-    with pytest.raises(NotImplementedError):
-        ProcessType(**KWARGS).sample_at(np.array([0.0, 0.5, 1.0]))
+def test_sample_at_shape() -> None:
+    instance = ProcessType(**KWARGS)
+
+    assert instance.sample_at(np.array([0.0, 0.5, 2.0])).shape == (2, 3)
+    assert instance.sample_at([0.5, 2.0]).shape == (2, 2)
+
+
+@pytest.mark.parametrize("times", [[], [1.0, 0.5], [-1.0, 1.0], [0.5, 0.5], [[0.0, 1.0]]])
+def test_sample_at_invalid_times(times: Any) -> None:
+    with pytest.raises(ValueError):
+        ProcessType(**KWARGS).sample_at(times)
+
+
+def test_sample_at_is_reproducible() -> None:
+    first = ProcessType(**KWARGS, rng=np.random.default_rng(5)).sample_at([0.1, 0.4, 3.0])
+    again = ProcessType(**KWARGS, rng=np.random.default_rng(5)).sample_at([0.1, 0.4, 3.0])
+
+    np.testing.assert_array_equal(first, again)
+
+
+@pytest.mark.parametrize("beta", [0.0, 0.5, 1.0])
+def test_sample_at_equal_steps_gives_the_values_of_sample(beta: float) -> None:
+    kwargs = {**KWARGS, "beta": beta}
+    sampled = ProcessType(**kwargs, rng=np.random.default_rng(5)).sample(16)
+    at_times = ProcessType(**kwargs, rng=np.random.default_rng(5)).sample_at(
+        np.linspace(0.0, 1.0, 17)
+    )
+
+    np.testing.assert_allclose(at_times, sampled, rtol=1e-12)
+
+
+@pytest.mark.parametrize("beta", [0.0, 0.5, 1.0])
+def test_sample_at_values(beta: float) -> None:
+    from scipy.stats import ks_2samp
+
+    # An uneven grid gives the distribution of an even one.
+    times = np.linspace(0.0, 1.0, 17) ** 2
+    instance = ProcessType(**{**KWARGS, "beta": beta}, rng=np.random.default_rng(1))
+    uneven = np.array([instance.sample_at_with_initial(times, 2.0) for _ in range(20_000)])
+    even = instance.sample_paths_with_initial(64, 20_000, initial=2.0)
+
+    assert np.all(uneven[:, 0, 0] == 2.0)
+    assert np.all(uneven[:, 1, 0] == 0.2)
+    assert ks_2samp(uneven[:, 0, -1], even[:, 0, -1]).pvalue > 1e-3
+    assert ks_2samp(uneven[:, 1, -1], even[:, 1, -1]).pvalue > 1e-3
+
+
+def test_sample_at_invalid_initial() -> None:
+    with pytest.raises(ValueError):
+        ProcessType(**KWARGS).sample_at_with_initial([0.0, 1.0], initial=0.0)
 
 
 def test_threads_give_reproducible_realizations() -> None:
@@ -163,7 +210,7 @@ def test_correlation_of_the_forward_and_the_volatility() -> None:
 
 
 def test_few_and_many_realizations_use_the_same_method(monkeypatch: pytest.MonkeyPatch) -> None:
-    import samplepaths.multivariate.sabr_model as module
+    import samplepaths.multivariate._sabr_model.euler as module
 
     paths = 2 * module._VECTORIZE_FROM_PATHS
     together = ProcessType(**KWARGS, rng=np.random.default_rng(3)).sample_paths(50, paths)

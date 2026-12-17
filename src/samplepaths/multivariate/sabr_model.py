@@ -5,12 +5,10 @@ import numpy.typing as npt
 from numpy.random import Generator
 
 from .._compat import override
+from .._times import steps_from_zero
 from ..utils.validation import check_nonnegative_number, check_positive_number
+from ._sabr_model.euler import euler_forwards
 from .vector_process import VectorProcess
-
-#: Number of realizations from which the forwards of all realizations advance
-#: together at each step, instead of one realization after the other.
-_VECTORIZE_FROM_PATHS = 32
 
 #: Smallest number of realizations worth a thread when the forward advances
 #: step by step: with fewer, the threads compete for the interpreter.
@@ -136,51 +134,29 @@ class SABRModel(VectorProcess):
             return workers
         return max(1, min(workers, self._max_stepping_workers, paths // _PATHS_PER_WORKER))
 
-    def _forwards(
-        self,
-        initial: float,
-        volatilities: npt.NDArray[np.float64],
-        increments: npt.NDArray[np.float64],
-    ) -> npt.NDArray[np.float64]:
-        """Apply the Euler method to the forward, for an exponent in (0, 1).
-
-        :param initial: the forward at time zero
-        :param volatilities: the volatility at the start of each step
-        :param increments: the increments of the Wiener process of the forward
-        :returns: the forwards after each step, in an array of the shape of
-            the arguments, ``(n, paths)``
-        """
-        beta = self.beta
-        forwards = np.empty_like(increments)
-
-        if increments.shape[1] < _VECTORIZE_FROM_PATHS:
-            # Few realizations: numbers are faster than short arrays.
-            columns = zip(volatilities.T.tolist(), increments.T.tolist(), strict=True)
-            for column, (sigmas, changes) in enumerate(columns):
-                forward = initial
-                values = []
-                for sigma, change in zip(sigmas, changes, strict=True):
-                    forward = max(forward + sigma * forward**beta * change, 0.0)
-                    values.append(forward)
-                forwards[:, column] = values
-            return forwards
-
-        current = np.full(increments.shape[1], initial)
-        for step, (sigma, change) in enumerate(zip(volatilities, increments, strict=True)):
-            current = np.maximum(current + sigma * current**beta * change, 0.0)
-            forwards[step] = current
-        return forwards
-
-    def _sample_paths_from(self, n: int, paths: int, initial: float) -> npt.NDArray[np.float64]:
-        """Generate several realizations from an initial forward."""
-        if self.beta == 0:
-            initial = float(initial)
-        else:
+    def _check_initial(self, initial: float) -> float:
+        """Check an initial forward and return it as a float."""
+        if self.beta != 0:
             check_positive_number(value=initial, name="Initial")
-        self._check_paths(n, paths)
+        return float(initial)
 
-        delta_t = self.t / n
-        for_volatility, for_forward = self._wiener_increments(n, paths, self.correlation)
+    def _values(
+        self,
+        for_volatility: npt.NDArray[np.float64],
+        for_forward: npt.NDArray[np.float64],
+        delta_t: float | npt.NDArray[np.float64],
+        initial: float,
+    ) -> npt.NDArray[np.float64]:
+        """Compute realizations from the increments of the Wiener processes.
+
+        :param for_volatility: the increments for the volatility
+        :param for_forward: the increments for the forward
+        :param delta_t: the length of the steps, a number or a column with
+            one length per step
+        :param initial: the forward at time zero
+        :returns: an array of shape ``(paths, 2, n + 1)``
+        """
+        n, paths = for_forward.shape
 
         # The volatility is a geometric Brownian motion without drift.
         logarithms = np.zeros((n + 1, paths))
@@ -199,13 +175,21 @@ class SABRModel(VectorProcess):
                 np.cumsum(before * for_forward - before**2 * delta_t / 2.0, axis=0)
             )
         else:
-            forwards = self._forwards(float(initial), before, for_forward)
+            forwards = euler_forwards(initial, self.beta, before, for_forward)
 
         realizations = np.empty((paths, 2, n + 1))
         realizations[:, 0, 0] = initial
         realizations[:, 0, 1:] = forwards.T
         realizations[:, 1, :] = volatilities.T
         return realizations
+
+    def _sample_paths_from(self, n: int, paths: int, initial: float) -> npt.NDArray[np.float64]:
+        """Generate several realizations from an initial forward."""
+        initial = self._check_initial(initial)
+        self._check_paths(n, paths)
+
+        increments = self._wiener_increments(n, paths, self.correlation)
+        return self._values(*increments, self.t / n, initial)
 
     @override
     def _sample_paths(self, n: int, paths: int) -> npt.NDArray[np.float64]:
@@ -246,3 +230,38 @@ class SABRModel(VectorProcess):
             ),
             dtype=np.float64,
         )
+
+    @override
+    def sample_at(self, times: npt.ArrayLike) -> npt.NDArray[np.float64]:
+        """Generate a realization at specified times, from a forward of 1.
+
+        :param times: a vector of increasing time values at which to generate
+            the realization
+        :returns: the realization, with the forward in the first row and the
+            volatility in the second, and one value per time
+        """
+        return self.sample_at_with_initial(times, 1.0)
+
+    def sample_at_with_initial(
+        self,
+        times: npt.ArrayLike,
+        initial: float = 1.0,
+    ) -> npt.NDArray[np.float64]:
+        """Generate a realization at specified times from an initial forward.
+
+        The volatility is exact at every time. The forward is as accurate as
+        the longest step between two times is short.
+
+        :param times: a vector of increasing time values at which to generate
+            the realization
+        :param initial: the forward at time zero
+        :returns: the realization, with the forward in the first row and the
+            volatility in the second, and one value per time
+        """
+        initial = self._check_initial(initial)
+        steps, starts_at_zero = steps_from_zero(times)
+
+        lengths = steps[:, np.newaxis]
+        increments = self._wiener_increments(len(steps), 1, self.correlation, lengths)
+        realization: npt.NDArray[np.float64] = self._values(*increments, lengths, initial)[0]
+        return realization if starts_at_zero else realization[:, 1:]
