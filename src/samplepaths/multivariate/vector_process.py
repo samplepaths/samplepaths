@@ -51,16 +51,22 @@ class VectorProcess(BaseTimeProcess):
         return float(value)
 
     def _wiener_increments(
-        self, n: int, paths: int, correlation: float
+        self,
+        n: int,
+        paths: int,
+        correlation: float,
+        steps: npt.NDArray[np.float64] | None = None,
     ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
         """Generate the increments of two correlated Wiener processes.
 
         :param n: the number of increments
         :param paths: the number of realizations
         :param correlation: the correlation of the two processes
+        :param steps: the lengths of the steps, in a column, when they are
+            not equal
         :returns: two arrays of shape ``(n, paths)``, stored step by step
         """
-        scale = np.sqrt(self.t / n)
+        scale = np.sqrt(self.t / n if steps is None else steps)
         first = self.rng.normal(scale=scale, size=(n, paths))
         second = self.rng.normal(scale=scale * np.sqrt(1.0 - correlation**2), size=(n, paths))
         second += correlation * first

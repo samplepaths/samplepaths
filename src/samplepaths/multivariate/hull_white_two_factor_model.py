@@ -8,6 +8,7 @@ from numpy.random import Generator
 
 from .._compat import override
 from .._recurrence import solve_linear_recurrence
+from .._times import steps_from_zero
 from ..utils import ensure_single_arg_constant_function
 from ..utils.validation import (
     check_nonnegative_number,
@@ -15,6 +16,7 @@ from ..utils.validation import (
     check_numeric_or_single_arg_callable,
     check_positive_number,
 )
+from ._hull_white_two_factor_model.exact import sample_exact_values
 from .vector_process import VectorProcess
 
 
@@ -40,7 +42,8 @@ class HullWhiteTwoFactorModel(VectorProcess):
 
     A realization has two components, the rate and the factor. Both are
     generated using the Euler-Maruyama method. The equations are linear, so
-    all steps are computed with array operations.
+    all steps are computed with array operations. ``sample_at`` draws both
+    from their exact distribution.
 
     :param speed: the speed of reversion of the rate, or :math:`a` above
     :param drift: the drift, or :math:`\theta_t`: a number or a function of
@@ -222,3 +225,44 @@ class HullWhiteTwoFactorModel(VectorProcess):
             ),
             dtype=np.float64,
         )
+
+    @override
+    def sample_at(self, times: npt.ArrayLike) -> npt.NDArray[np.float64]:
+        """Generate a realization at specified times, from a rate of 0.
+
+        :param times: a vector of increasing time values at which to generate
+            the realization
+        :returns: the realization, with the rate in the first row and the
+            factor in the second, and one value per time
+        :raises NotImplementedError: if the drift is a function of time
+        """
+        return self.sample_at_with_initial(times, 0.0)
+
+    def sample_at_with_initial(
+        self,
+        times: npt.ArrayLike,
+        initial: float = 0.0,
+    ) -> npt.NDArray[np.float64]:
+        """Generate a realization at specified times from an initial rate.
+
+        The rate and the factor are drawn from their exact distribution given
+        the previous ones, whatever the steps between the times. The drift
+        must be a number.
+
+        :param times: a vector of increasing time values at which to generate
+            the realization
+        :param initial: the rate at time zero
+        :returns: the realization, with the rate in the first row and the
+            factor in the second, and one value per time
+        :raises NotImplementedError: if the drift is a function of time
+        """
+        check_numeric(value=initial, name="Initial")
+        if self.__drift_value is None:
+            raise NotImplementedError(
+                "Sampling at specified times needs a constant drift; got a function "
+                "of time. Use the sample method with a number of increments."
+            )
+        steps, starts_at_zero = steps_from_zero(times)
+
+        realization = sample_exact_values(self, steps, self.__drift_value, float(initial))
+        return realization if starts_at_zero else realization[:, 1:]

@@ -97,6 +97,11 @@ Continuous integration
   new names.
 * A job on macOS which fails after 15 minutes with "The job was not acquired
   by Runner" ran no test: GitHub had no runner for it. Run it again later.
+* The repository is a fork, where GitHub keeps the version updates of
+  Dependabot off until they are enabled in its settings. Until then nothing
+  updates the actions or ``uv.lock``.
+* ``astral-sh/setup-uv`` has no tags such as ``v8`` after ``v7``. A newer
+  version needs its full number, such as ``v10.4.2``.
 * The workflows run for pull requests to ``master`` only. A pull request
   based on another branch runs nothing until it targets ``master``.
 * Pull requests are merged by squashing. A branch built on another branch

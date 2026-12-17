@@ -100,10 +100,14 @@ The processes
    documented instead of forbidden, because ``stochastic-rs`` allows it and
    the Ornstein-Uhlenbeck version is useful for rough volatility.
 
-**No sample_at() for the SABR and the two-factor Hull-White models.**
-   Their step loops assume equal steps. They were left out when
-   ``sample_at()`` was added to the exact models, not ruled out; see the
-   :doc:`roadmap`.
+**sample_at() of the two-factor Hull-White model is exact.**
+   The Euler method of ``sample()`` is unstable when a step is long compared
+   with the speed of reversion, and chosen times are often far apart. The
+   rate and the factor are normal given the previous ones, so both are drawn
+   from that distribution. Their covariance has a closed form which loses
+   its precision when the two speeds are close; it is computed by quadrature
+   over a short step and doubling instead. A drift which is a function of
+   time is refused, as for the Vasicek process.
 
 Performance
 -----------
@@ -163,6 +167,11 @@ The project
    workflow: the daily ``Tests`` failed on most days although no test did.
    Running one version of Python on macOS instead of four was tried first
    and did not help.
+
+**A failed daily run gives one issue.**
+   The first failure opens it and the next ones comment on it until it is
+   closed. The tests on macOS are not reported, as they mostly fail for want
+   of a runner.
 
 **The version comes from the git tag.**
    It is written in no file, so a release cannot disagree with its tag.
