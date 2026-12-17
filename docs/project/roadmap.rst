@@ -38,10 +38,6 @@ and statistical tests. See :doc:`decisions`.
 Project
 -------
 
-* **The macOS test jobs waited for runners for hours on 2026-11-25**, with
-  no incident reported by GitHub and with an empty queue. If it happens
-  again, check the limits of the account on concurrent macOS jobs before
-  anything else. The cause was not found.
 * **Let the daily tests open an issue when they fail.** A scheduled run which
   fails only shows in the Actions tab.
 * **A write-up of the comparison with stochastic-rs**, for readers who do

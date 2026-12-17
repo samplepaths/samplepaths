@@ -95,6 +95,8 @@ Continuous integration
 * The rules of the ``master`` branch require the test jobs by name. Renaming
   a job of the ``Tests`` workflow blocks every merge until the rules list the
   new names.
+* A job on macOS which fails after 15 minutes with "The job was not acquired
+  by Runner" ran no test: GitHub had no runner for it. Run it again later.
 * The workflows run for pull requests to ``master`` only. A pull request
   based on another branch runs nothing until it targets ``master``.
 * Pull requests are merged by squashing. A branch built on another branch
