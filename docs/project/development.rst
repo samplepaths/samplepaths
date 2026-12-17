@@ -189,8 +189,12 @@ previous one.
    * - Workflow
      - What it does
    * - Tests
-     - the tests on Linux, macOS and Windows with Python 3.11 to 3.14; the
-       daily run also tests with the newest release of every dependency
+     - the tests on Linux and Windows with Python 3.11 to 3.14; the daily
+       run also tests with the newest release of every dependency
+   * - Tests on macOS
+     - the tests on macOS with Python 3.14; optional, as GitHub often has no
+       macOS runner free, so look at the result when a change may behave
+       differently there
    * - Quality
      - ``ruff``, ``mypy`` and a build of the documentation, which runs the
        examples of the gallery; a second job compares the results for a

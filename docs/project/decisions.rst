@@ -156,6 +156,14 @@ The project
    A merge has already been tested as a pull request. The daily run catches
    what changes outside the repository.
 
+**The tests on macOS are optional.**
+   They are in a workflow of their own, ``tests-macos.yml``, which runs for
+   pull requests and daily but is not required to merge. GitHub often has no
+   macOS runner free, and a job which gets none within 15 minutes fails its
+   workflow: the daily ``Tests`` failed on most days although no test did.
+   Running one version of Python on macOS instead of four was tried first
+   and did not help.
+
 **The version comes from the git tag.**
    It is written in no file, so a release cannot disagree with its tag.
 
