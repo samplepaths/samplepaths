@@ -17,7 +17,7 @@ Where it fits
      - What it is
      - Choose it when
    * - ``samplepaths``
-     - 68 named processes in Python on ``numpy``; typed; reproducible
+     - 70 named processes in Python on ``numpy``; typed; reproducible
        results checked between versions
      - you want readable, dependency-light code, exact reproducibility, or a
        maintained replacement for ``stochastic``
@@ -75,8 +75,8 @@ What the numbers do not show
   wherever ``numpy`` and ``scipy`` do. A package with a compiled core needs a
   wheel for the platform and the Python version, or a Rust toolchain.
 * **Reading the algorithm.** Every process is one Python module.
-* **Coverage.** ``stochastic-rs`` has about 35 models which ``samplepaths``
-  does not have: further jump and Lévy processes, rough and multi-factor
+* **Coverage.** ``stochastic-rs`` has more than 30 models which ``samplepaths``
+  does not have: further jump and Lévy processes, multi-factor
   stochastic volatility models, term-structure models of interest rates and
   correlated fractional processes. ``samplepaths`` has the Chinese
   restaurant, the Dirichlet and the Moran processes, the Markov chain, the
@@ -89,7 +89,7 @@ What was added, and what is left
 --------------------------------
 
 The models which ``stochastic-rs`` had and ``samplepaths`` lacked were added
-in five batches, each compared with ``stochastic-rs`` as above:
+in six batches, each compared with ``stochastic-rs`` as above:
 
 1. jump processes, and diffusions on an interval or for a population
 2. time series models
@@ -97,6 +97,8 @@ in five batches, each compared with ``stochastic-rs`` as above:
 4. correlated Brownian motions and the Heston, Bates and SABR models
 5. the Ho-Lee process, two-factor interest rate models and exact sampling
    of the Cox-Ingersoll-Ross process
+6. the rough Bergomi and the rough Heston models, the second checked
+   against its characteristic function instead
 
 What may come next is on the :doc:`roadmap`. Option pricing, calibration and
 statistical tests, which ``stochastic-rs`` offers beyond simulation, are not

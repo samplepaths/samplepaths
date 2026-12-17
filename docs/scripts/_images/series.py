@@ -25,6 +25,8 @@ from samplepaths import (
     MoranProcess,
     MovingAverageProcess,
     RandomWalk,
+    RoughBergomiModel,
+    RoughHestonModel,
     SABRModel,
     SARIMAProcess,
     TGARCHProcess,
@@ -140,6 +142,18 @@ def make_multivariate(output: Path) -> None:
         "Two-factor Cox-Ingersoll-Ross model",
         TwoFactorCoxIngersollRossModel(t=5),
         together=True,
+    )
+    plot_components(
+        output,
+        "rough_bergomi_model",
+        "Rough Bergomi model (hurst=0.1)",
+        RoughBergomiModel(hurst=0.1, volvol=1.5, correlation=-0.8, forward_variance=0.04),
+    )
+    plot_components(
+        output,
+        "rough_heston_model",
+        "Rough Heston model (hurst=0.1)",
+        RoughHestonModel(hurst=0.1, speed=0.5, mean=0.04, vol=0.15, correlation=-0.7),
     )
     plot_components(
         output,

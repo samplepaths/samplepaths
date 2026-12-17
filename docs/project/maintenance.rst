@@ -73,7 +73,12 @@ for checking results. It is not a dependency:
 
    uv run --with stochastic-rs python docs/scripts/compare_rust.py
    uv run --with stochastic-rs python docs/scripts/compare_rust_outputs.py
+   uv run --with stochastic-rs==3.0.0rc5 python docs/scripts/compare_rust_rough.py
 
+* The first two scripts are written for version 2.6.2. Version 3 changes the
+  arguments of some processes, the Bates model among them, and corrects the
+  rough Bergomi model, which is why that one has a script of its own. Merge
+  it into ``compare_rust_outputs.py`` when version 3 is released.
 * Its ``n`` is the number of points of a realization; here ``n`` is the
   number of increments.
 * Parameters are often defined differently, and its initial values default to
@@ -82,7 +87,7 @@ for checking results. It is not a dependency:
   package: of the first disagreements, two were bugs here and one was a
   drift which ``stochastic-rs`` adjusts itself.
 * The two use different random number generators, so only distributions can
-  be compared, with a Kolmogorov-Smirnov test. Among 43 comparisons, two
+  be compared, with a Kolmogorov-Smirnov test. Among 45 comparisons, two
   p-values below 0.05 are expected by chance, and which ones changes from run
   to run. A single run gave 0.0003 for one comparison which gives 0.71 with
   two million realizations. Before concluding that two results differ,

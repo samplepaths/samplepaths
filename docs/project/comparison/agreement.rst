@@ -47,6 +47,8 @@ Reproduce it with:
    "Bates, price", final logarithm, -0.011, -0.008, "0.36, 0.37", 0.45
    "SABR, forward", final value, 0.998, 0.999, "0.20, 0.20", 0.92
    "SABR, volatility", final value, 0.200, 0.200, "0.08, 0.08", 0.52
+   "Rough Bergomi, price", final logarithm, 0.030, 0.030, "0.21, 0.21", 0.69
+   "Rough Bergomi, variance", final logarithm, -4.341, -4.352, "1.50, 1.50", 0.24
    Correlated Brownian motions  sum of, final values, 0.009, 0.006, "1.79, 1.79", 0.95
    "Cox-Ingersoll-Ross, exact", final value, 1.000, 1.000, "0.20, 0.20", 0.28
    Ho-Lee, final value, 0.506, 0.499, "0.31, 0.31", 0.87
@@ -63,8 +65,8 @@ Reproduce it with:
    "Threshold GARCH(1, 1) process", value 300, 0.002, -0.002, "1.00, 1.00", 0.54
    "AGARCH of ``stochastic-rs``, threshold GARCH here", value 300, 0.002, -0.005, "0.99, 1.00", 0.42
 
-The test finds no difference in 40 of the 43 comparisons, and three have a
-p-value between 0.03 and 0.05; among 43 tests, two below 0.05 are expected
+The test finds no difference in 42 of the 45 comparisons, and three have a
+p-value between 0.03 and 0.05; among 45 tests, two below 0.05 are expected
 by chance. Which comparisons come out low changes from run to run. The
 lowest seen in any run was 0.0003 for the forward of the SABR model; with
 two million realizations from each package the same comparison gives 0.71,
@@ -73,6 +75,14 @@ and twelve repetitions with new random numbers gave p-values from 0.05 to
 of the Hawkes process, low in two runs, have means of 78.68 and 78.65 over
 60,000 realizations against an exact mean of 78.67. So the two packages
 agree for every process they share.
+
+The rough Bergomi model was compared with version 3.0.0rc5 of
+``stochastic-rs``, by ``docs/scripts/compare_rust_rough.py``. Version 2.6.2 leaves the factor :math:`\sqrt{2H}` out of
+the process which drives the variance, and gives its logarithm a standard
+deviation of 0.67 instead of 1.5 for these parameters. The rough Heston model
+of ``stochastic-rs`` is an approximation of its own, so that of
+``samplepaths`` is checked against the characteristic function of El Euch and
+Rosenbaum in the tests.
 
 The comparison was also useful in the other direction. Its first run showed
 two processes of ``samplepaths`` to be wrong, both inherited from the package

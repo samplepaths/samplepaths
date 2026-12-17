@@ -84,6 +84,27 @@ The processes
    method to the equation, which for a Hurst parameter above 1/2 tends to a
    process whose logarithm is higher by a known term.
 
+**The rough models are limited to a Hurst parameter of 1/2.**
+   Above it the variance is smoother than that of the classical models, which
+   is not what these models are for, and the scheme of the rough Heston model
+   does not apply.
+
+**The rough Bergomi variance has its exact distribution at each time.**
+   The hybrid scheme replaces the kernel by a constant over each step but the
+   last. Its authors use the mean of the kernel; the root mean square is used
+   here, which makes the variance of the driving process exactly
+   :math:`t^{2H}` and so the mean of the variance the one asked for. The
+   correlations in time are approximate either way.
+
+**The rough Heston model uses the scheme of Gatheral.**
+   The Euler method needs the variance to be cut off at zero and converges
+   very slowly for a small Hurst parameter, and an approximation with several
+   ordinary factors has weights to tune. The hybrid quadratic-exponential
+   scheme has neither problem: with 256 steps a year its option prices were
+   within about 0.0002 of those of the characteristic function for a price
+   of 1 and a Hurst parameter of 0.1. Its cost grows with the square of the
+   number of steps. It needs equal steps, so there is no ``sample_at()``.
+
 **TGARCHProcess and AGARCHProcess follow the literature.**
    The threshold model is the one of Glosten, Jagannathan and Runkle, and the
    asymmetric model the one of Engle with a shift. ``stochastic-rs`` calls
