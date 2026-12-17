@@ -1,0 +1,4 @@
+/* The logo is a filled tile, which is too heavy at the width of the sidebar. */
+.sidebar-logo {
+    max-width: 6rem;
+}

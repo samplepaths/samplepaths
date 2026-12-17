@@ -141,6 +141,7 @@ def setup(app):  # type: ignore[no-untyped-def]
 html_theme = "furo"
 html_title = f"samplepaths {_title_version}"
 html_static_path = ["_static"]
+html_css_files = ["custom.css"]
 html_logo = "_static/logo.svg"
 html_favicon = "_static/logo.svg"
 html_theme_options = {
