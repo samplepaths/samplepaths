@@ -25,6 +25,9 @@ Project
 
 * A security policy, ``SECURITY.md``, says which versions get fixes and how
   to report a vulnerability privately.
+* The tests on macOS are a workflow of their own, as GitHub often has no
+  macOS runner for them.
+* A failed daily run of the tests opens an issue.
 
 Versions
 --------

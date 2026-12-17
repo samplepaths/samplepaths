@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 
 .PHONY: help install install-test install-latest lint format typecheck test coverage check \
-	check-seeded \
+	check-seeded report-failure \
 	docs docs-live docs-images docs-clean benchmark benchmark-compare \
 	version build check-release publish clean
 
@@ -46,6 +46,9 @@ check-seeded:  ## Compare seeded results with a release, the last one or VERSION
 	uv run --no-project --with "samplepaths==$(VERSION)" \
 		python .github/scripts/seeded_results.py record $(SEEDED_RESULTS)
 	uv run python .github/scripts/seeded_results.py compare $(SEEDED_RESULTS)
+
+report-failure:  ## Open an issue about the failed daily run at RUN_URL; CI only
+	uv run --no-project python .github/scripts/report_failed_tests.py "$(RUN_URL)"
 
 docs:  ## Build the HTML documentation, treating warnings as errors
 	uv run sphinx-build -b html -W --keep-going docs docs/_build/html

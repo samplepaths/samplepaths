@@ -38,8 +38,9 @@ and statistical tests. See :doc:`decisions`.
 Project
 -------
 
-* **Let the daily tests open an issue when they fail.** A scheduled run which
-  fails only shows in the Actions tab.
+* **Enable the version updates of Dependabot.** They are off, as in every
+  fork, so ``dependabot.yml`` does nothing. They are enabled in the settings
+  of the repository.
 * **A write-up of the comparison with stochastic-rs**, for readers who do
   not know the package: pure Python, level with compiled code on large
   batches, and checked against it.
