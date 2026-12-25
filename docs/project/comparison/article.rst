@@ -72,8 +72,8 @@ by step take 1.6 to 7.9 times as long.
 **For a single path, compiled code wins.** Fractional Gaussian noise is level,
 but the models which compute one value after another in Python are about 4 to
 14 times slower. A path of 4096 values still takes about a millisecond or
-less. Small batches also favor Rust: for 1000 paths of 256
-steps, ``samplepaths`` is 1.4 to 6.8 times slower.
+less. Small batches also favor Rust: for 1000 paths of 256 steps,
+``samplepaths`` is 1.4 to 6.8 times slower.
 
 An example
 ----------
@@ -103,16 +103,17 @@ algorithm can matter more than the language.
 Are the results the same?
 -------------------------
 
-The packages use different random number generators, so
-the same seed gives different paths. What must agree is their distribution.
+The packages use different random number generators, so the same seed gives
+different paths. What must agree is their distribution.
 
 We compared 45 quantities, such as the final value of a process, with a
 Kolmogorov-Smirnov test, which asks whether two samples could come from the
 same distribution. For most, each package generated 40,000 paths. The test
 finds no difference in 42. The other three have p-values between 0.03 and
 0.05, and about two below 0.05 are expected by chance among 45 tests. Repeated
-runs move the low values to other processes. We conclude that the packages
-agree for the processes compared.
+runs move the low values to other processes. The lowest we saw in any run was
+0.0003, for the SABR model; with two million paths from each package it became
+0.71. We conclude that the packages agree for the processes compared.
 
 It took corrections to get there, on both sides:
 
@@ -145,8 +146,8 @@ Limits of the comparison
 
 The times are from one machine, an Apple M4 Pro, for version 0.6.0 of
 ``samplepaths`` and version 2.6.2 of ``stochastic-rs``. Others will
-give other numbers. The tests of agreement compare one number
-per path, not everything about it.
+give other numbers. The tests of agreement compare one number per path, not
+everything about it.
 
 All times are in :doc:`speed`, and all tests of agreement in
 :doc:`agreement`.
