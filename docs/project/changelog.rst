@@ -12,7 +12,9 @@ Unreleased
 ----------
 
 Realizations of ``sample()`` and ``sample_at()`` for a given seed are
-identical bit for bit to those of version 0.8.0.
+identical bit for bit to those of version 0.8.0, except for the inverse
+Gaussian process and ``sample_at()`` of the Brownian excursion, which were
+wrong. See "Fixed" below.
 
 Added
 ~~~~~
@@ -46,6 +48,30 @@ Changed
   parameters. ``sample(4096)`` takes about 40% less time for a volatility
   exponent other than 0 and 1, as in the Cox-Ingersoll-Ross and the CEV
   process, and about 10% less for the others, such as the Vasicek process.
+
+Fixed
+~~~~~
+
+* :py:class:`~samplepaths.continuous.InverseGaussianProcess` had about half the
+  variance it should have, a wrong mean with few steps, and could decrease.
+  Every realization changes. Its ``sample_at()`` also lost the last value when
+  the first time was not zero, and accepted times which decrease.
+* ``sample_at()`` of :py:class:`~samplepaths.continuous.BrownianExcursion` was
+  wrong, most of all for unequal steps. It is now exact at any times, and its
+  realizations change. ``sample()`` is the same as before.
+* :py:class:`~samplepaths.continuous.GammaProcess` ignored a ``rate`` or ``scale``
+  set after it was made. The documentation called ``scale`` the size of the
+  jumps; it is its inverse.
+* The random walk takes a NumPy array of steps, and new ``weights`` have an
+  effect. The Markov chain rejects negative probabilities and follows a new
+  transition matrix. The Chinese restaurant process accepts every valid
+  negative discount. The Dirichlet process draws from its current generator.
+* The exponential GARCH model rejects coefficients for which its variance
+  grows without bound, which it accepted with several ``beta``.
+* A rate of zero for the Poisson process, weights which are all zero and
+  a number of steps of zero raise ``ValueError`` instead of
+  ``ZeroDivisionError``. ``BrownianMeander.sample_at()`` accepts a list, and
+  ``sample_at([0])`` works for the two-factor Hull-White model.
 
 Documentation
 ~~~~~~~~~~~~~
