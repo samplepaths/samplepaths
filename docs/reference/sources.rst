@@ -38,3 +38,5 @@ Bibliographical Sources
 * Chambers, John M., Colin L. Mallows, and B. W. Stuck. "A method for simulating stable random variables." Journal of the American Statistical Association 71, no. 354 (1976): 340-344.
 * Kanter, Marek. "Stable densities under change of scale and total variation inequalities." The Annals of Probability 3, no. 4 (1975): 697-707.
 * Küchler, Uwe, and Stefan Tappe. "Bilateral gamma distributions and processes in financial mathematics." Stochastic Processes and their Applications 118, no. 2 (2008): 261-283.
+* Lavancier, Frederic, Anne Philippe, and Donatas Surgailis. "Covariance function of vector self-similar processes." Statistics & Probability Letters 79, no. 23 (2009): 2415-2421.
+* Amblard, Pierre-Olivier, Jean-Francois Coeurjolly, Frederic Lavancier, and Anne Philippe. "Basic properties of the multivariate fractional Brownian motion." Seminaires et Congres 28 (2013): 65-87.

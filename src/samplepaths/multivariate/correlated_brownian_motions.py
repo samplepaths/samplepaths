@@ -1,7 +1,6 @@
 """Correlated Brownian motions."""
 
 from collections.abc import Sequence
-from typing import cast
 
 import numpy as np
 import numpy.typing as npt
@@ -9,7 +8,6 @@ from numpy.random import Generator
 
 from .._compat import override
 from .._times import steps_from_zero
-from ..utils.validation import is_number
 from .vector_process import VectorProcess
 
 
@@ -64,32 +62,8 @@ class CorrelatedBrownianMotions(VectorProcess):
     def correlation(
         self, value: float | Sequence[Sequence[float]] | npt.NDArray[np.float64]
     ) -> None:
-        if is_number(value):
-            rho = self._check_correlation(cast(float, value))
-            matrix = np.array([[1.0, rho], [rho, 1.0]])
-        else:
-            try:
-                matrix = np.array(value, dtype=np.float64)
-            except (TypeError, ValueError) as error:
-                raise TypeError(
-                    "Correlation must be a number or a square matrix of numbers."
-                ) from error
-            if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1] or len(matrix) == 0:
-                raise ValueError(
-                    f"Correlation matrix must be square; got the shape {matrix.shape}."
-                )
-            if not np.allclose(matrix, matrix.T) or not np.allclose(np.diag(matrix), 1.0):
-                raise ValueError("Correlation matrix must be symmetric with ones on the diagonal.")
-
-        # A factor F with F F' equal to the matrix turns independent motions
-        # into correlated ones. The eigenvalues give one even when the matrix
-        # is singular, as it is for perfectly correlated motions.
-        eigenvalues, eigenvectors = np.linalg.eigh(matrix)
-        if eigenvalues.min() < -1e-10:
-            raise ValueError("Correlation matrix must not have a negative eigenvalue.")
-
+        matrix, self.__factor = self._factor_correlation(value)
         self.__correlation = matrix
-        self.__factor = eigenvectors * np.sqrt(np.clip(eigenvalues, 0.0, None))
         self.components = tuple(f"motion {index + 1}" for index in range(len(matrix)))
 
     @override

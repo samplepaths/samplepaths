@@ -2,8 +2,8 @@ Processes with Several Components
 =================================
 
 The :py:mod:`samplepaths.multivariate` module provides processes made of
-several quantities which evolve together: correlated Brownian motions, the
-models of a price or a rate together with its random volatility, and
+several quantities which evolve together: correlated Brownian motions and
+fractional Brownian motions, the models of a price or a rate together with its random volatility, and
 interest rate models with two factors.
 
 Overview
@@ -17,6 +17,8 @@ Overview
      - Components
    * - :py:class:`~samplepaths.multivariate.CorrelatedBrownianMotions`
      - any number of Brownian motions
+   * - :py:class:`~samplepaths.multivariate.CorrelatedFractionalBrownianMotions`
+     - any number of fractional Brownian motions with one Hurst parameter
    * - :py:class:`~samplepaths.multivariate.HestonModel`
      - a price and its variance
    * - :py:class:`~samplepaths.multivariate.BatesModel`
@@ -58,39 +60,18 @@ result has the shape ``(paths, components, n + 1)``.
     prices = paths[:, 0]  # shape (10000, 253)
     variances = paths[:, 1]
 
-Correlated Brownian motions
----------------------------
+Correlated motions
+------------------
 
-.. image:: /_static/correlated_brownian_motions.png
-    :scale: 50%
+:py:class:`~samplepaths.multivariate.CorrelatedBrownianMotions` and
+:py:class:`~samplepaths.multivariate.CorrelatedFractionalBrownianMotions` are
+any number of motions with a given correlation, the building block of models
+with several sources of randomness. See :doc:`multivariate/correlated`.
 
-:py:class:`~samplepaths.multivariate.CorrelatedBrownianMotions` are standard
-Brownian motions whose increments over the same time step are correlated.
-Give one number for two motions, or a correlation matrix for more.
+.. toctree::
+    :hidden:
 
-.. code-block:: python
-
-    from samplepaths import CorrelatedBrownianMotions
-
-    two = CorrelatedBrownianMotions(correlation=0.8)
-    first, second = two.sample(1000)
-
-    three = CorrelatedBrownianMotions(
-        correlation=[[1.0, 0.5, 0.2], [0.5, 1.0, -0.3], [0.2, -0.3, 1.0]], t=2
-    )
-    motions = three.sample(1000)  # shape (3, 1001)
-
-They are the building block of models with several sources of randomness.
-Correlated geometric Brownian motions, for a basket of assets, are their
-exponentials:
-
-.. code-block:: python
-
-    import numpy as np
-
-    motions = two.sample_paths(252, paths=10_000)
-    volatility = np.array([[0.2], [0.3]])
-    prices = 100 * np.exp(-volatility**2 / 2 * two.times + volatility * motions)
+    multivariate/correlated
 
 Heston model
 ------------

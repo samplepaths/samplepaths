@@ -89,7 +89,8 @@ return one row per component and one column per time:
 
    * - Process
      - At the chosen times
-   * - :py:class:`~samplepaths.multivariate.CorrelatedBrownianMotions`
+   * - :py:class:`~samplepaths.multivariate.CorrelatedBrownianMotions` and
+       :py:class:`~samplepaths.multivariate.CorrelatedFractionalBrownianMotions`
      - exact
    * - :py:class:`~samplepaths.multivariate.TwoFactorCoxIngersollRossModel`
      - exact
