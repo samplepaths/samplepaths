@@ -110,6 +110,11 @@ CASES: list[tuple[str, dict[str, Any]]] = [
         "TwoFactorCoxIngersollRossModel",
         {"speed": (2.0, 0.2), "mean": (0.02, 0.03), "vol": (0.1, 0.05), "initial": (0.05, 0.01)},
     ),
+    (
+        "TwoFactorBergomiModel",
+        {"drift": 0.1, "volvol": 1.2, "factor_correlation": 0.4, "correlation": (-0.7, 0.1)},
+    ),
+    ("TwoFactorBergomiModel", {"forward_variance": lambda t: 0.04 + 0.02 * t, "t": 2.0}),
     ("BernoulliProcess", {"p": 0.3}),
     ("ChineseRestaurantProcess", {"discount": 0.5, "strength": 2.0}),
     ("DirichletProcess", {"alpha": 5}),

@@ -61,6 +61,7 @@ from .multivariate import (
     RoughBergomiModel,
     RoughHestonModel,
     SABRModel,
+    TwoFactorBergomiModel,
     TwoFactorCoxIngersollRossModel,
 )
 from .noise import (
@@ -146,6 +147,7 @@ __all__ = [
     "RoughBergomiModel",
     "RoughHestonModel",
     "SABRModel",
+    "TwoFactorBergomiModel",
     "TwoFactorCoxIngersollRossModel",
     # noise
     "BlueNoise",

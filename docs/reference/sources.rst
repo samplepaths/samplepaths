@@ -34,3 +34,5 @@ Bibliographical Sources
 * Hull, John, and Alan White. "Numerical procedures for implementing term structure models II: Two-factor models." The Journal of Derivatives 2, no. 2 (1994): 37-48.
 * Glasserman, Paul. Monte Carlo methods in financial engineering. Springer, 2004.
 * Christoffersen, Peter, Steven Heston, and Kris Jacobs. "The shape and term structure of the index option smirk: Why multifactor stochastic volatility models work so well." Management Science 55, no. 12 (2009): 1914-1932.
+* Bergomi, Lorenzo. "Smile dynamics II." Risk (2005): 67-73.
+* Bergomi, Lorenzo. Stochastic volatility modeling. CRC Press, 2016.

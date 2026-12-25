@@ -100,7 +100,8 @@ return one row per component and one column per time:
    * - :py:class:`~samplepaths.multivariate.DoubleHestonModel`
      - the variances are exact; the price is as accurate as the longest step
        is short
-   * - :py:class:`~samplepaths.multivariate.RoughBergomiModel`
+   * - :py:class:`~samplepaths.multivariate.TwoFactorBergomiModel` and
+       :py:class:`~samplepaths.multivariate.RoughBergomiModel`
      - the variance is exact; the price is as accurate as the longest step
        is short
    * - :py:class:`~samplepaths.multivariate.SABRModel`

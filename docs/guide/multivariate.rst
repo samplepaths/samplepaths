@@ -25,6 +25,8 @@ Overview
      - a price and the two variances which add up to its own
    * - :py:class:`~samplepaths.multivariate.SABRModel`
      - a forward and its volatility
+   * - :py:class:`~samplepaths.multivariate.TwoFactorBergomiModel`
+     - a price and its lognormal variance with two factors
    * - :py:class:`~samplepaths.multivariate.RoughBergomiModel`
      - a price and its rough, lognormal variance
    * - :py:class:`~samplepaths.multivariate.RoughHestonModel`
@@ -204,8 +206,9 @@ uses the Euler method, and a forward which reaches zero stays there.
 Volatility with several factors
 -------------------------------
 
-A :py:class:`~samplepaths.multivariate.DoubleHestonModel` has a variance with
-a fast and a slow factor. See :doc:`multivariate/multifactor`.
+A :py:class:`~samplepaths.multivariate.DoubleHestonModel` and a
+:py:class:`~samplepaths.multivariate.TwoFactorBergomiModel` have a variance
+with a fast and a slow factor. See :doc:`multivariate/multifactor`.
 
 Rough volatility
 ----------------

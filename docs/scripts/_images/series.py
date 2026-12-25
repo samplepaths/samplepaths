@@ -31,6 +31,7 @@ from samplepaths import (
     SABRModel,
     SARIMAProcess,
     TGARCHProcess,
+    TwoFactorBergomiModel,
     TwoFactorCoxIngersollRossModel,
 )
 
@@ -149,6 +150,12 @@ def make_multivariate(output: Path) -> None:
         "Two-factor Cox-Ingersoll-Ross model",
         TwoFactorCoxIngersollRossModel(t=5),
         together=True,
+    )
+    plot_components(
+        output,
+        "two_factor_bergomi_model",
+        "Two-factor Bergomi model",
+        TwoFactorBergomiModel(t=3),
     )
     plot_components(
         output,
