@@ -203,20 +203,15 @@ become negative, to 1, a lognormal model. ``volvol`` is :math:`\nu`,
 The volatility is exact. For ``beta`` strictly between 0 and 1 the forward
 uses the Euler method, and a forward which reaches zero stays there.
 
-Volatility with several factors
--------------------------------
+Several factors and rough volatility
+------------------------------------
 
 A :py:class:`~samplepaths.multivariate.DoubleHestonModel` and a
 :py:class:`~samplepaths.multivariate.TwoFactorBergomiModel` have a variance
-with a fast and a slow factor. See :doc:`multivariate/multifactor`.
-
-Rough volatility
-----------------
-
-A :py:class:`~samplepaths.multivariate.RoughBergomiModel` and a
-:py:class:`~samplepaths.multivariate.RoughHestonModel` have a variance which
-is rougher than a Brownian motion, as that of market prices is. See
-:doc:`multivariate/rough`.
+with a fast and a slow factor; see :doc:`multivariate/multifactor`. In a
+:py:class:`~samplepaths.multivariate.RoughBergomiModel` and a
+:py:class:`~samplepaths.multivariate.RoughHestonModel` it is rougher than a
+Brownian motion, as that of market prices is; see :doc:`multivariate/rough`.
 
 .. toctree::
     :hidden:

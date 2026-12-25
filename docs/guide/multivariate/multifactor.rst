@@ -82,9 +82,9 @@ the variance.
      - :math:`\xi(t)`
      - the mean of the variance, a number or a function of time
 
-The three correlations must be possible together: factors which are both close
-to the price cannot be far from each other, and other values raise a
-``ValueError``.
+The three correlations must be possible together, or a ``ValueError`` is
+raised: two factors which both follow the price closely cannot move against
+each other.
 
 .. code-block:: python
 
