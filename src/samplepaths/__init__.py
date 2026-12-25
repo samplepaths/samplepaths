@@ -4,11 +4,13 @@ from importlib.metadata import version
 
 from .continuous import (
     BesselProcess,
+    BilateralGammaProcess,
     BrownianBridge,
     BrownianExcursion,
     BrownianMeander,
     BrownianMotion,
     CauchyProcess,
+    CGMYProcess,
     CompoundPoissonProcess,
     FractionalBrownianMotion,
     FractionalGeometricBrownianMotion,
@@ -23,6 +25,7 @@ from .continuous import (
     NormalInverseGaussianProcess,
     PoissonProcess,
     SquaredBesselProcess,
+    TemperedStableSubordinator,
     VarianceGammaProcess,
     WienerProcess,
 )
@@ -108,6 +111,9 @@ __all__ = [
     "MixedPoissonProcess",
     "MultifractionalBrownianMotion",
     "NormalInverseGaussianProcess",
+    "BilateralGammaProcess",
+    "CGMYProcess",
+    "TemperedStableSubordinator",
     "PoissonProcess",
     "SquaredBesselProcess",
     "VarianceGammaProcess",
