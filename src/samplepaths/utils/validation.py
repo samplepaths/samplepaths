@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Sequence
 from inspect import signature
+from math import isfinite
 from numbers import Integral, Real
 from typing import Any
 
@@ -73,14 +74,17 @@ def check_numeric(
     value: float | int,
     name: str = "",
 ) -> None:
-    """Ensure that a value is a number.
+    """Ensure that a value is a finite number.
 
     :param value: the value to check
     :param name: the name of the value, used in the error message
     :raises TypeError: if ``value`` is not a number
+    :raises ValueError: if ``value`` is infinite or not a number (NaN)
     """
     if not is_number(value):
         raise TypeError(f"{name} value must be a number; got {type(value).__name__}.")
+    if not isfinite(value):
+        raise ValueError(f"{name} value must be finite; got {value}.")
 
 
 def check_positive_number(
@@ -93,7 +97,7 @@ def check_positive_number(
     :param value: the value to check
     :param name: the name of the value, used in the error message
     :raises TypeError: if ``value`` is not a number
-    :raises ValueError: if ``value`` is not positive
+    :raises ValueError: if ``value`` is not positive and finite
     """
     check_numeric(value=value, name=name)
     if value <= 0:
@@ -110,7 +114,7 @@ def check_nonnegative_number(
     :param value: the value to check
     :param name: the name of the value, used in the error message
     :raises TypeError: if ``value`` is not a number
-    :raises ValueError: if ``value`` is negative
+    :raises ValueError: if ``value`` is negative or not finite
     """
     check_numeric(value=value, name=name)
     if value < 0:
@@ -125,15 +129,18 @@ def check_increments(
 
     :param times: the time values to check
     :returns: the increments between consecutive time values
-    :raises ValueError: if a time value is negative or the time values are
-        not strictly increasing
+    :raises ValueError: if a time value is negative or not finite, or the
+        time values are not strictly increasing
     """
     values = np.asarray(times, dtype=np.float64)
-    increments = np.diff(values)
+
+    if not np.all(np.isfinite(values)):
+        raise ValueError("Times must be finite.")
 
     if np.any(values < 0):
         raise ValueError("Times must be nonnegative.")
 
+    increments = np.diff(values)
     if np.any(increments <= 0):
         raise ValueError("Times must be strictly increasing.")
 
@@ -148,8 +155,8 @@ def times_to_increments(
 
     :param times: nonnegative, strictly increasing time values
     :returns: the increments between consecutive time values
-    :raises ValueError: if a time value is negative or the time values are
-        not strictly increasing
+    :raises ValueError: if a time value is negative or not finite, or the
+        time values are not strictly increasing
     """
     return check_increments(times=times)
 
@@ -164,8 +171,8 @@ def check_numeric_or_single_arg_callable(
     :param value: the value to check
     :param name: the name of the value, used in the error message
     :raises TypeError: if ``value`` is neither a number nor a callable
-    :raises ValueError: if ``value`` is a callable which does not take
-        exactly one argument
+    :raises ValueError: if ``value`` is a number which is not finite, or a
+        callable which does not take exactly one argument
     """
     if callable(value) and len(signature(value).parameters) != 1:
         raise ValueError(
@@ -175,6 +182,8 @@ def check_numeric_or_single_arg_callable(
         raise TypeError(
             f"{name} must be numeric or a single argument callable; got {type(value).__name__}.",
         )
+    if not callable(value):
+        check_numeric(value=value, name=name)
 
 
 def check_coefficients(
@@ -189,8 +198,10 @@ def check_coefficients(
     :returns: the coefficients as a tuple of floats; a single number gives a
         tuple of one coefficient
     :raises TypeError: if ``value`` is not a number or a sequence of numbers
+    :raises ValueError: if a number is not finite
     """
     if is_number(value):
+        check_numeric(value=value, name=name)  # type: ignore[arg-type]
         return (float(value),)  # type: ignore[arg-type]
 
     if isinstance(value, str) or not isinstance(value, Sequence | np.ndarray):
@@ -202,5 +213,6 @@ def check_coefficients(
     for coefficient in coefficients:
         if not is_number(coefficient):
             raise TypeError(f"{name} must hold numbers; got {type(coefficient).__name__}.")
+        check_numeric(value=coefficient, name=name)
 
     return tuple(float(coefficient) for coefficient in coefficients)

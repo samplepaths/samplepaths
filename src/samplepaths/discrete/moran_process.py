@@ -84,8 +84,8 @@ class MoranProcess(BaseSequenceProcess):
     ) -> npt.NDArray[np.int64]:
         """Generate a realization of the Moran process.
 
-        Generate a Moran process until absorption occurs (state 0 or n) or
-        length of process reaches length :math:`maximum`.
+        Generate a Moran process until absorption occurs (state 0 or the
+        maximum) or the process reaches the length ``n``.
         """
         if not is_integer(start):
             raise TypeError("Initial state must be a positive integer.")

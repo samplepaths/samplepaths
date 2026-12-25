@@ -68,6 +68,9 @@ Fixed
   negative discount. The Dirichlet process draws from its current generator.
 * The exponential GARCH model rejects coefficients for which its variance
   grows without bound, which it accepted with several ``beta``.
+* Parameters and times which are infinite or not a number raise
+  ``ValueError``. Most were accepted, and the realizations were then not a
+  number either.
 * A rate of zero for the Poisson process, weights which are all zero and
   a number of steps of zero raise ``ValueError`` instead of
   ``ZeroDivisionError``. ``BrownianMeander.sample_at()`` accepts a list, and

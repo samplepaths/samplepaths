@@ -54,7 +54,7 @@ class BernoulliProcess(BaseSequenceProcess):
                 "Probability of success must be a number between 0.0 and 1.0",
             )
 
-        if value < 0.0 or value > 1.0:
+        if not 0.0 <= value <= 1.0:
             raise ValueError(
                 "Probability of success p must be between 0.0 and 1.0",
             )
