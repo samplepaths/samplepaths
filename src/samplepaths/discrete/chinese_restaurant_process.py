@@ -1,5 +1,6 @@
 """Chinese restaurant process."""
 
+import math
 from bisect import bisect_right
 from itertools import accumulate
 
@@ -64,8 +65,9 @@ class ChineseRestaurantProcess(BaseSequenceProcess):
     ) -> None:
         super().__init__(rng=rng)
 
-        self.discount = discount
-        self.strength = strength
+        self._check_parameters(discount, strength)
+        self.__discount = discount
+        self.__strength = strength
 
     def __str__(self) -> str:
         return (
@@ -77,42 +79,52 @@ class ChineseRestaurantProcess(BaseSequenceProcess):
 
     @property
     def discount(self) -> float:
-        """Discount parameter."""
+        """Discount parameter, which must be valid for the strength."""
         return self.__discount
 
     @discount.setter
     def discount(self, value: float | int) -> None:
-        check_numeric(value=value, name="Discount")
-
-        if value >= 1.0:
-            raise ValueError(f"Discount value must be less than 1; got {value}.")
+        self._check_parameters(value, self.strength)
 
         self.__discount = value
 
     @property
     def strength(self) -> float:
-        """Strength parameter."""
+        """Strength parameter, which must be valid for the discount."""
         return self.__strength
 
     @strength.setter
     def strength(self, value: float | int) -> None:
-        check_numeric(value=value, name="Strength")
+        self._check_parameters(self.discount, value)
 
-        if self.discount < 0:
-            strength_positive = 1.0 * value / -self.discount <= 0
-            strength_not_multiple = (1.0 * value / -self.discount) % 1 != 0
-            if strength_positive or strength_not_multiple:
+        self.__strength = value
+
+    @staticmethod
+    def _check_parameters(discount: float, strength: float) -> None:
+        """Ensure that the discount and the strength are valid together."""
+        check_numeric(value=discount, name="Discount")
+        check_numeric(value=strength, name="Strength")
+
+        if discount >= 1.0:
+            raise ValueError(f"Discount value must be less than 1; got {discount}.")
+
+        if discount < 0:
+            # The number of tables, up to the rounding of the two parameters.
+            tables = 1.0 * strength / -discount
+            if (
+                tables <= 0
+                or not math.isfinite(tables)
+                or not math.isclose(tables, round(tables), rel_tol=1e-9)
+            ):
                 raise ValueError(
                     "When discount is negative, strength value must be equal to a multiple of"
-                    f" the discount value; got {value}."
+                    f" the discount value; got {strength} for a discount of {discount}."
                 )
-        elif self.discount < 1:
-            if value <= -self.discount:
-                raise ValueError(
-                    "When discount is between 0 and 1, strength value must be greater than the "
-                    f"negative of the discount; got {value}."
-                )
-        self.__strength = value
+        elif strength <= -discount:
+            raise ValueError(
+                "When discount is between 0 and 1, strength value must be greater than the "
+                f"negative of the discount; got {strength} for a discount of {discount}."
+            )
 
     def _sample_chinese_restaurant(
         self,

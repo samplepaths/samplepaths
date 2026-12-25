@@ -152,3 +152,9 @@ def test_poisson_process_sample_with_length(
 
     samples = instance.sample_with_length(length=length)
     np.testing.assert_allclose(samples, expected, rtol=1e-6)
+
+
+def test_mixed_poisson_process_random_rate_of_zero() -> None:
+    instance = ProcessType(rate_func=lambda: 0.0)
+    with pytest.raises(ValueError, match="positive"):
+        instance.sample(3)

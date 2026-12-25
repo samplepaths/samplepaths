@@ -137,3 +137,12 @@ def test_selection_raises_the_frequency() -> None:
 
     assert favored.sample_paths(100, 2000)[:, -1].mean() > 0.6
     np.testing.assert_allclose(neutral.sample_paths(100, 2000)[:, -1].mean(), 0.5, atol=0.02)
+
+
+@pytest.mark.parametrize("n", [0, -1])
+def test_sample_paths_invalid_number_of_increments(n: int) -> None:
+    instance = ProcessType()
+    with pytest.raises(ValueError, match="Number of increments"):
+        instance.sample_paths(n, 3)
+    with pytest.raises(ValueError, match="Number of increments"):
+        instance.sample_paths_with_initial(n, 3, 0.5)

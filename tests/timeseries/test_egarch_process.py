@@ -17,6 +17,10 @@ KWARGS: dict[str, Any] = {"omega": -0.1, "alpha": 0.2, "gamma": -0.1, "beta": 0.
         ({"beta": 1.0}, ValueError),
         ({"beta": -1.2}, ValueError),
         ({"beta": [0.6, 0.5]}, ValueError),
+        ({"beta": [0.5, 0.5]}, ValueError),
+        # The sum is below 1 in absolute value, but a root is not.
+        ({"beta": [0.2, -1.1]}, ValueError),
+        ({"beta": [-0.6, 0.5]}, ValueError),
     ],
 )
 def test_invalid_parameters(kwargs: dict[str, Any], error_type: type) -> None:
@@ -177,3 +181,13 @@ def test_extreme_parameters_stay_finite() -> None:
     )
 
     assert np.all(np.isfinite(instance.sample(200)))
+
+
+@pytest.mark.parametrize("beta", [[1.5, -0.9], [-1.2, -0.5], [0.5, 0.0], [0.0, 0.0]])
+def test_stationary_beta(beta: list[float]) -> None:
+    instance = ProcessType(**{**KWARGS, "beta": beta, "rng": np.random.default_rng(1)})
+    instance.sample(20_000)
+
+    # The logarithm of the variance settles around its long-run level.
+    level = instance.omega / (1.0 - sum(beta))
+    assert np.mean(2 * np.log(instance.volatility)) == pytest.approx(level, abs=0.05)

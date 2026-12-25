@@ -235,3 +235,26 @@ def test_chinese_restaurant_process_sequence_partition_round_trip(
         instance.partition_to_sequence(partition),
         sequence,
     )
+
+
+@pytest.mark.parametrize("discount, tables", [(-0.1, 3), (-0.7, 7), (-1 / 3, 5)])
+def test_chinese_restaurant_process_multiple_up_to_rounding(discount: float, tables: int) -> None:
+    rng = np.random.default_rng(1)
+    strength = round(-discount * tables, 15)
+    instance = ProcessType(discount=discount, strength=strength, rng=rng)
+
+    # A negative discount limits the number of tables.
+    assert instance.sample_paths(100, 100).max() == tables - 1
+
+
+@pytest.mark.parametrize("discount", [0.1, -0.4])
+def test_chinese_restaurant_process_discount_must_match_strength(discount: float) -> None:
+    instance = ProcessType(discount=0.5, strength=-0.3)
+    with pytest.raises(ValueError):
+        instance.discount = discount
+
+    assert instance.discount == 0.5
+
+    instance.strength = 0.8
+    instance.discount = discount
+    assert instance.discount == discount

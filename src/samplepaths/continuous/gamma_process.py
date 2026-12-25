@@ -23,14 +23,17 @@ class GammaProcess(BaseTimeProcess):
     A Gamma process (discretely sampled) is the summation of stationary
     independent increments which are distributed as gamma random variables.
     This class supports instantiation using the mean/variance parametrization
-    or the rate/scale parametrization.
+    or the rate/scale parametrization. The mean is ``rate / scale`` and the
+    variance is ``rate / scale**2``, and changing one parameter updates the
+    other parametrization.
 
     :param mean: mean increase per unit time; supply with
         :py:attr:`variance`
     :param variance: variance of increase per unit time; supply with
         :py:attr:`mean`
     :param rate: the rate of jump arrivals; supply with :py:attr:`scale`
-    :param scale: the size of the jumps; supply with :py:attr:`rate`
+    :param scale: the inverse of the size of the jumps, so that a larger value
+        gives smaller jumps; supply with :py:attr:`rate`
     :param t: the right hand endpoint of the time interval :math:`[0,t]`
         for the process
     :param rng: a custom random number generator
@@ -55,20 +58,14 @@ class GammaProcess(BaseTimeProcess):
                     "Invalid parametrization. Must provide either mean and "
                     "variance or rate and scale."
                 )
-            self.mean = mean
-            self.variance = variance
-            self.rate = mean**2.0 / variance
-            self.scale = 1.0 * mean / variance
+            self._set_mean_and_variance(mean, variance)
         elif mean is None and variance is None:
             if rate is None or scale is None:
                 raise ValueError(
                     "Invalid parametrization. Must provide either mean and "
                     "variance or rate and scale."
                 )
-            self.rate = rate
-            self.scale = scale
-            self.mean = 1.0 * self.rate / self.scale
-            self.variance = 1.0 * self.mean / self.scale
+            self._set_rate_and_scale(rate, scale)
         else:
             raise ValueError(
                 "Invalid parametrization. Must provide either mean and variance or rate and scale."
@@ -80,49 +77,78 @@ class GammaProcess(BaseTimeProcess):
     def __repr__(self) -> str:
         return f"GammaProcess(rate={self.rate}, scale={self.scale}, t={self.t})"
 
+    def _set_mean_and_variance(self, mean: float, variance: float) -> None:
+        """Set the mean and the variance, and the rate and the scale from them."""
+        check_positive_number(value=mean, name="Mean parameter")
+        check_positive_number(value=variance, name="Variance parameter")
+        self._store(mean, variance, mean**2.0 / variance, 1.0 * mean / variance)
+
+    def _set_rate_and_scale(self, rate: float, scale: float) -> None:
+        """Set the rate and the scale, and the mean and the variance from them."""
+        check_positive_number(value=rate, name="Rate parameter")
+        check_positive_number(value=scale, name="Scale parameter")
+        mean = 1.0 * rate / scale
+        self._store(mean, 1.0 * mean / scale, rate, scale)
+
+    def _store(self, mean: float, variance: float, rate: float, scale: float) -> None:
+        """Store both parametrizations, unless a derived value underflows to zero."""
+        check_positive_number(value=mean, name="Mean parameter")
+        check_positive_number(value=variance, name="Variance parameter")
+        check_positive_number(value=rate, name="Rate parameter")
+        check_positive_number(value=scale, name="Scale parameter")
+
+        self.__mean = float(mean)
+        self.__variance = variance
+        self.__rate = rate
+        self.__scale = scale
+
     @property
     def mean(self) -> float:
-        """Mean increase per unit time."""
+        """Mean increase per unit time.
+
+        Setting it keeps the variance, and updates the rate and the scale.
+        """
         return self.__mean
 
     @mean.setter
     def mean(self, value: float) -> None:
-        check_positive_number(value=value, name="Mean parameter")
-
-        self.__mean = float(value)
-
-    @property
-    def rate(self) -> float:
-        """Rate of jump arrivals."""
-        return self.__rate
-
-    @rate.setter
-    def rate(self, value: float) -> None:
-        check_positive_number(value=value, name="Rate parameter")
-
-        self.__rate = value
-
-    @property
-    def scale(self) -> float:
-        """Scale parameter for jump sizes."""
-        return self.__scale
-
-    @scale.setter
-    def scale(self, value: float) -> None:
-        check_positive_number(value=value, name="Scale parameter")
-
-        self.__scale = value
+        self._set_mean_and_variance(value, self.variance)
 
     @property
     def variance(self) -> float:
-        """Variance of increase per unit time."""
+        """Variance of increase per unit time.
+
+        Setting it keeps the mean, and updates the rate and the scale.
+        """
         return self.__variance
 
     @variance.setter
     def variance(self, value: float) -> None:
-        check_positive_number(value=value, name="Variance parameter")
+        self._set_mean_and_variance(self.mean, value)
 
-        self.__variance = value
+    @property
+    def rate(self) -> float:
+        """Rate of jump arrivals.
+
+        Setting it keeps the scale, and updates the mean and the variance.
+        """
+        return self.__rate
+
+    @rate.setter
+    def rate(self, value: float) -> None:
+        self._set_rate_and_scale(value, self.scale)
+
+    @property
+    def scale(self) -> float:
+        """Inverse of the size of the jumps.
+
+        Setting it keeps the rate, and updates the mean and the variance.
+        """
+        return self.__scale
+
+    @scale.setter
+    def scale(self, value: float) -> None:
+        self._set_rate_and_scale(self.rate, value)
 
     def _sample_gamma_process(self, n: int) -> npt.NDArray[np.float64]:
         """Sample a Gamma process."""
