@@ -74,7 +74,6 @@ nitpick_ignore = [
     # Internal base classes.
     ("py:class", "samplepaths.continuous.brownian_base.BrownianBase"),
     ("py:class", "samplepaths.continuous.levy_process.LevyProcess"),
-    ("py:class", "samplepaths.multivariate._heston_model.heston_parameters.HestonParameters"),
 ]
 
 autodoc_member_order = "bysource"

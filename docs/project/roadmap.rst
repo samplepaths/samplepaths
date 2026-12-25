@@ -23,6 +23,21 @@ Sampling
 * **Quasi-random sampling.** Each process would have to say which random
   numbers belong to a realization; see :doc:`decisions`.
 
+Known defects
+-------------
+
+* **The highest frequency of the colored noises is too weak** when the number
+  of increments is even: it has half the power it should. The variance is
+  also too high with few increments, 1.0 instead of 0.5 for two. A fix changes
+  the seeded results of all of them.
+* **An initial value outside the domain is moved into it** without an error
+  by the bounded diffusions, such as the Kimura and the Gompertz process.
+* **The drift of the constant elasticity of variance process** cannot be a
+  function of time, although its other parameters can.
+* **The representations are not always useful.** The diffusion processes show
+  the address of a function, and the named colored noises the name of their
+  base class.
+
 Models
 ------
 
