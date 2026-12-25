@@ -84,7 +84,12 @@ defects:
   :py:class:`~samplepaths.continuous.BrownianMotion`, which changed their
   realizations when set.
 * :py:class:`~samplepaths.continuous.InverseGaussianProcess` follows a
-  change of its ``mean`` function on an instance.
+  change of its ``mean`` function on an instance. Its increments have the
+  inverse Gaussian distribution it documents and are positive; they used to
+  have too small a variance and could be negative. ``sample_at()`` returns one
+  value per time also when the first time is not zero.
+* ``BrownianExcursion.sample_at()`` has the distribution of the excursion at
+  any times. It used to be wrong for times which are not equally spaced.
 * ``CauchyProcess.sample_at()`` no longer fails when its random time change
   makes a very large jump.
 * :py:class:`~samplepaths.continuous.VarianceGammaProcess` has the spread of

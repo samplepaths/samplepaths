@@ -17,7 +17,13 @@ class BrownianExcursion(BrownianBridge):
     A Brownian excursion is a Brownian bridge from (0, 0) to (t, 0) which is
     conditioned to be nonnegative on the interval [0, t].
 
-    Generated using method by
+    ``sample()`` and ``sample_paths()`` rotate a Brownian bridge to start at
+    its minimum. The minimum is taken over the generated points, so the values
+    are too low by an amount which vanishes as the number of increments grows.
+    ``sample_at()`` is exact at any times: it generates the norm of a
+    three-dimensional Brownian bridge, which ends at the last time given.
+
+    The rotation is from
 
     * Biane, Philippe. "Relations entre pont et excursion du mouvement
       Brownien reel." Ann. Inst. Henri Poincare 22, no. 1 (1986): 1-7.
@@ -60,23 +66,22 @@ class BrownianExcursion(BrownianBridge):
         self,
         times: npt.NDArray[np.float64],
     ) -> npt.NDArray[np.float64]:
-        """Generate a Brownian excursion."""
-        if times[0] != 0:
-            zero = False
-            times = np.array([0] + list(times))
-        else:
-            zero = True
+        """Generate a Brownian excursion at specified times.
 
-        brownian_bridge = self._sample_brownian_bridge_at(times)
-        idx_min = np.argmin(brownian_bridge)
-        n = len(brownian_bridge)
-        indices = (idx_min + np.arange(n)) % (n - 1)
-        s: npt.NDArray[np.float64] = brownian_bridge[indices] - brownian_bridge[idx_min]
+        The rotation of a bridge needs equal steps and many of them. The norm
+        of three independent bridges has the distribution of the excursion at
+        any times.
+        """
+        times = np.asarray(times, dtype=np.float64)
 
-        if zero:
-            return s
+        bridge_1 = self._sample_brownian_bridge_at(times)
+        bridge_2 = self._sample_brownian_bridge_at(times)
+        bridge_3 = self._sample_brownian_bridge_at(times)
 
-        return s[1:]
+        s: npt.NDArray[np.float64] = np.sqrt(bridge_1**2 + bridge_2**2 + bridge_3**2)
+        # The bridges end at zero up to rounding.
+        s[-1] = 0.0
+        return s
 
     @override
     def sample(self, n: int) -> npt.NDArray[np.float64]:
