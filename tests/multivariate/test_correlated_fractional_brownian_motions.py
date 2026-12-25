@@ -94,7 +94,9 @@ def test_sample_values() -> None:
 def test_sample_at_values() -> None:
     samples = ProcessType(**KWARGS, rng=np.random.default_rng(1234567890)).sample_at([0.5, 2.0])
 
-    np.testing.assert_allclose(samples, [[1.3329891659, 0.3081314574], [0.1402654915, 0.9097449256]], rtol=1e-6)
+    np.testing.assert_allclose(
+        samples, [[1.3329891659, 0.3081314574], [0.1402654915, 0.9097449256]], rtol=1e-6
+    )
 
 
 def test_sample_at_shape() -> None:
@@ -122,7 +124,7 @@ def test_threads_give_reproducible_realizations() -> None:
 def test_changed_parameters_are_used() -> None:
     changed = ProcessType(rng=np.random.default_rng(5))
     changed.sample(8)
-    changed.hurst, changed.correlation, changed.t = 0.3, -0.6, 2.0  # type: ignore[assignment]
+    changed.hurst, changed.correlation, changed.t = 0.3, -0.6, 2.0
     changed.rng = np.random.default_rng(6)
 
     expected = ProcessType(**KWARGS, rng=np.random.default_rng(6)).sample(8)
