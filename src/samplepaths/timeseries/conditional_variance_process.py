@@ -268,7 +268,9 @@ class ConditionalVarianceProcess(BaseSequenceProcess):
         return self._paths_from(self._innovations(n, paths))
 
     @override
-    def sample_paths(self, n: int, paths: int, workers: int = 1) -> npt.NDArray[np.float64]:
+    def sample_paths(
+        self, n: int, paths: int, workers: int = 1, *, antithetic: bool = False
+    ) -> npt.NDArray[np.float64]:
         check_positive_integer(n=n)
 
         # The threads generate the random numbers, which releases the
@@ -279,5 +281,6 @@ class ConditionalVarianceProcess(BaseSequenceProcess):
             n,
             paths,
             workers,
+            antithetic,
         )
         return self._paths_from(innovations)

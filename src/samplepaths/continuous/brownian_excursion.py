@@ -30,6 +30,8 @@ class BrownianExcursion(BrownianBridge):
     :param rng: a custom random number generator
     """
 
+    _even_in_normals = True
+
     def __init__(
         self,
         *,

@@ -48,6 +48,36 @@ The interface
    Generating all realizations together draws the random numbers in another
    order. Asking for the same numbers would forbid most of the speed.
 
+**Antithetic sampling is an argument of sample_paths().** *(Proposed.)*
+   ``sample_paths(n, paths, antithetic=True)`` runs the process twice from
+   the same state of its generator, the second time with the normal numbers
+   mirrored. The alternative was a generator given to the process as ``rng``
+   which mirrors the second half of the numbers it returns. Such a generator
+   only sees the shape of one draw, and processes draw ``(paths, n)``,
+   ``(n, paths)`` or one step at a time, so it cannot tell which numbers
+   belong to the second half of the realizations. It would also have to know
+   how the work is split between threads, and it would change ``sample()``
+   without a visible sign.
+
+**Antithetic sampling is refused, never approximated.**
+   The mirrored run uses a generator which only gives normal numbers and
+   raises an error for any other kind, so a process needs no list of what it
+   supports. Repeating the other random numbers unchanged would give the
+   right distribution as well, but realizations which are only partly
+   antithetic. A process whose realizations do not change with the sign of
+   the numbers sets ``_even_in_normals`` and is refused as well, since its
+   pairs would be two copies.
+
+**Quasi-random numbers do not fit the mirrored generator.**
+   A point of a Sobol sequence belongs to one realization and needs one
+   dimension for each normal number of it. The process would have to say how
+   many numbers a realization takes and which axis of a draw holds them, which
+   none does today. The gain also depends on giving the first dimensions to
+   the coarse shape of the path, for example with a Brownian bridge, which is
+   another construction of each process. If it is added, it belongs beside
+   ``antithetic`` as an argument of ``sample_paths()`` for the few processes
+   which support it, not as a generator.
+
 **Several components are one array with a component axis.**
    ``(components, n + 1)`` from ``sample()`` and
    ``(paths, components, n + 1)`` from ``sample_paths()``, with the names in

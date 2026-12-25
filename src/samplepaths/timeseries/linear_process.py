@@ -144,7 +144,9 @@ class LinearProcess(BaseSequenceProcess):
         return self._autoregress_paths(self._moving_average_paths(n, paths, together), together)
 
     @override
-    def sample_paths(self, n: int, paths: int, workers: int = 1) -> npt.NDArray[np.float64]:
+    def sample_paths(
+        self, n: int, paths: int, workers: int = 1, *, antithetic: bool = False
+    ) -> npt.NDArray[np.float64]:
         check_positive_integer(n=n)
         check_positive_integer(n=paths, name="Number of paths")
 
@@ -157,5 +159,6 @@ class LinearProcess(BaseSequenceProcess):
             n,
             paths,
             workers,
+            antithetic,
         )
         return self._autoregress_paths(series, together)

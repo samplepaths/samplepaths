@@ -186,5 +186,9 @@ class MarkovChain(BaseSequenceProcess):
         return realizations
 
     @override
-    def sample_paths(self, n: int, paths: int, workers: int = 1) -> npt.NDArray[np.int64]:
-        return np.asarray(super().sample_paths(n, paths, workers), dtype=np.int64)
+    def sample_paths(
+        self, n: int, paths: int, workers: int = 1, *, antithetic: bool = False
+    ) -> npt.NDArray[np.int64]:
+        return np.asarray(
+            super().sample_paths(n, paths, workers, antithetic=antithetic), dtype=np.int64
+        )
