@@ -183,8 +183,8 @@ dedicated methods:
      - :py:class:`~samplepaths.discrete.MoranProcess`
    * - ``sample_exact(n, initial)`` and
        ``sample_paths_exact(n, paths, initial)``
-     - the Vasicek, Ornstein-Uhlenbeck and Cox-Ingersoll-Ross processes; see
-       :doc:`exact`
+     - the Vasicek, Ornstein-Uhlenbeck and Cox-Ingersoll-Ross processes, and
+       the Heston and Bates models; see :doc:`exact`
    * - ``sample_increments(n)``
      - :py:class:`~samplepaths.discrete.RandomWalk`
    * - ``sample_partition(n)``

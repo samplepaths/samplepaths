@@ -54,7 +54,8 @@ def test_price_has_its_exact_distribution_whatever_the_step(
     instance = model(**kwargs, rng=np.random.default_rng(1))
     logs = np.sort(np.log(instance.sample_paths_exact(n, paths, workers=2)[:, 0, -1]))
 
-    grid = np.linspace(*np.quantile(logs, [1e-3, 1 - 1e-3]), 500)
+    first, last = np.quantile(logs, [1e-3, 1 - 1e-3]).tolist()
+    grid = np.linspace(first, last, 500)
     expected = distribution_function(instance, grid, largest=largest)
     distance = np.abs(np.searchsorted(logs, grid, side="right") / paths - expected).max()
     assert kstwobign.sf(distance * math.sqrt(paths)) > 1e-3
@@ -135,9 +136,7 @@ def test_sample_exact_values() -> None:
 
 def test_sample_exact_with_threads_is_reproducible() -> None:
     first, again = (
-        HestonModel(**KWARGS, rng=np.random.default_rng(5)).sample_paths_exact(
-            2, 20_000, workers=4
-        )
+        HestonModel(**KWARGS, rng=np.random.default_rng(5)).sample_paths_exact(2, 20_000, workers=4)
         for _ in range(2)
     )
 

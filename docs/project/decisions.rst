@@ -73,6 +73,17 @@ The processes
    the price then uses the discretization of Andersen. It costs more per
    step than a normal variate.
 
+**The exact Heston price uses the gamma expansion.**
+   ``sample_exact()`` needs the integral of the variance over a step given
+   its two ends. Broadie and Kaya invert its characteristic function for
+   every draw, with complex Bessel functions whose branch has to be tracked.
+   The expansion of Glasserman and Kim needs only Poisson and gamma variates,
+   for all realizations and steps at once. Their Bessel variate is not drawn
+   either: it is the Poisson number of the mixture from which the variance at
+   the end of the step was drawn. Twenty terms are drawn, and more when the
+   step is longer than :math:`2 \pi / \kappa`, as the terms then decrease
+   later. The rest is one gamma variate with the same mean and variance.
+
 **No Hull-White class with one factor.**
    It is the ``ExtendedVasicekProcess`` with a mean given as a function of
    time. A second class for the same equation would be two things to

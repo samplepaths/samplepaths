@@ -33,3 +33,6 @@ Bibliographical Sources
 * Longstaff, Francis A., and Eduardo S. Schwartz. "Interest rate volatility and the term structure: A two-factor general equilibrium model." The Journal of Finance 47, no. 4 (1992): 1259-1282.
 * Hull, John, and Alan White. "Numerical procedures for implementing term structure models II: Two-factor models." The Journal of Derivatives 2, no. 2 (1994): 37-48.
 * Glasserman, Paul. Monte Carlo methods in financial engineering. Springer, 2004.
+* Broadie, Mark, and Özgür Kaya. "Exact simulation of stochastic volatility and other affine jump diffusion processes." Operations Research 54, no. 2 (2006): 217-231.
+* Glasserman, Paul, and Kyoung-Kuk Kim. "Gamma expansion of the Heston stochastic volatility model." Finance and Stochastics 15, no. 2 (2011): 267-296.
+* Pitman, Jim, and Marc Yor. "A decomposition of Bessel bridges." Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete 59, no. 4 (1982): 425-457.

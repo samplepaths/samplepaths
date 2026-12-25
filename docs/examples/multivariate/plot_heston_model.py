@@ -42,3 +42,25 @@ ax.set_yscale("log")
 ax.set_xlabel("Logarithm of the final price")
 ax.legend()
 plt.show()
+
+# %%
+# The method above approximates the price over each step. ``sample_exact()``
+# and ``sample_paths_exact()`` do not: a single step gives the distribution of
+# the final price, even with a variance so volatile that it is often next to
+# zero.
+
+wild = HestonModel(
+    speed=0.5, mean=0.04, vol=1.0, correlation=-0.9, t=10.0, rng=np.random.default_rng(23)
+)
+
+fig, ax = plt.subplots(figsize=(8, 4))
+bins = np.linspace(-1.5, 0.8, 93)
+for label, paths in (
+    ("one exact step", wild.sample_paths_exact(1, paths=200_000)),
+    ("one step", wild.sample_paths(1, paths=200_000)),
+    ("256 steps", wild.sample_paths(256, paths=200_000, workers=4)),
+):
+    ax.hist(np.log(paths[:, 0, -1]), bins=bins, density=True, histtype="step", label=label)
+ax.set_xlabel("Logarithm of the final price")
+ax.legend()
+plt.show()
