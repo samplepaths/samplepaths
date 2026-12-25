@@ -25,9 +25,9 @@ class ColoredNoise(BaseTimeProcess):
     * Timmer, J., and M. Koenig. "On generating power law noise."
       Astronomy and Astrophysics 300 (1995): 707.
 
-    A realization is scaled so that its variance is close to :math:`t/n`, the
-    variance of Gaussian noise with the same number of increments :math:`n`
-    on the same interval, whatever the exponent. Its mean is zero.
+    A realization is scaled so that its variance is :math:`t/n`, the variance
+    of Gaussian noise with the same number of increments :math:`n` on the same
+    interval, whatever the exponent. Its mean is zero.
 
     :param beta: the power law exponent for the spectral density, with 0
         being white noise, 1 being pink noise, 2 being red noise (Brownian
@@ -111,7 +111,9 @@ class ColoredNoise(BaseTimeProcess):
                     [0],
                     fft,
                     [
-                        np.sqrt(0.5 * (1 / -self.__frequencies[self.__half]) ** self.beta)
+                        # The highest frequency has no imaginary part, so the
+                        # real part has all of the power.
+                        np.sqrt((1 / -self.__frequencies[self.__half]) ** self.beta)
                         * self.rng.normal()
                     ],
                     np.conj(fft)[::-1],
@@ -120,7 +122,8 @@ class ColoredNoise(BaseTimeProcess):
         else:
             f = np.concatenate(([0], fft, np.conj(fft)[::-1]))
 
-        realization: npt.NDArray[np.float64] = np.sqrt(self.t) * np.fft.ifft(f).real / np.std(f)
+        power = np.sqrt(np.mean(np.abs(f) ** 2))
+        realization: npt.NDArray[np.float64] = np.sqrt(self.t) * np.fft.ifft(f).real / power
         return realization
 
     @override
@@ -144,15 +147,16 @@ class ColoredNoise(BaseTimeProcess):
         zeros = np.zeros((paths, 1))
         mirrored = np.conj(fft)[:, ::-1]
         if n % 2 == 0:
-            middle = np.sqrt(
-                0.5 * (1 / -self.__frequencies[self.__half]) ** self.beta
-            ) * self.rng.normal(size=(paths, 1))
+            middle = np.sqrt((1 / -self.__frequencies[self.__half]) ** self.beta) * self.rng.normal(
+                size=(paths, 1)
+            )
             f = np.concatenate((zeros, fft, middle, mirrored), axis=1)
         else:
             f = np.concatenate((zeros, fft, mirrored), axis=1)
 
+        power = np.sqrt(np.mean(np.abs(f) ** 2, axis=1, keepdims=True))
         realizations: npt.NDArray[np.float64] = (
-            np.sqrt(self.t) * np.fft.ifft(f, axis=1).real / np.std(f, axis=1, keepdims=True)
+            np.sqrt(self.t) * np.fft.ifft(f, axis=1).real / power
         )
         return realizations
 

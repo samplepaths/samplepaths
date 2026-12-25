@@ -13,8 +13,8 @@ Unreleased
 
 Realizations of ``sample()`` and ``sample_at()`` for a given seed are
 identical bit for bit to those of version 0.8.0, except for the inverse
-Gaussian process and ``sample_at()`` of the Brownian excursion, which were
-wrong. See "Fixed" below.
+Gaussian process, the colored noises and ``sample_at()`` of the Brownian
+excursion, which were wrong. See "Fixed" below.
 
 Added
 ~~~~~
@@ -59,6 +59,12 @@ Fixed
 * ``sample_at()`` of :py:class:`~samplepaths.continuous.BrownianExcursion` was
   wrong, most of all for unequal steps. It is now exact at any times, and its
   realizations change. ``sample()`` is the same as before.
+* The colored noises, such as :py:class:`~samplepaths.noise.WhiteNoise` and
+  :py:class:`~samplepaths.noise.PinkNoise`, had half the power they should
+  have at the highest frequency when the number of increments is even, and too
+  high a variance with few increments: 1.0 instead of 0.5 for two. The
+  variance of a realization is now ``t / n``. Every realization changes, by
+  little when there are many increments.
 * :py:class:`~samplepaths.continuous.GammaProcess` ignored a ``rate`` or ``scale``
   set after it was made. The documentation called ``scale`` the size of the
   jumps; it is its inverse.

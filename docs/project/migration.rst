@@ -76,7 +76,7 @@ defects:
   :py:class:`~samplepaths.continuous.FractionalBrownianMotion` return the
   motion, like ``sample()``, instead of its increments.
 * The parameter ``t`` of the colored noises scales the realization, which
-  has a variance close to ``t / n``. It used to have no effect.
+  has the variance ``t / n``. It used to have no effect.
 * A volatility exponent of a diffusion process given as a function is called
   with the time instead of the value of the process.
 * The processes built on Brownian motion, such as the Wiener and the Bessel
