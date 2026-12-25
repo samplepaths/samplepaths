@@ -89,7 +89,8 @@ defects:
   have too small a variance and could be negative. ``sample_at()`` returns one
   value per time also when the first time is not zero.
 * ``BrownianExcursion.sample_at()`` has the distribution of the excursion at
-  any times. It used to be wrong for times which are not equally spaced.
+  any times. It used to be wrong for times which are not equally spaced, and
+  too low for a few equally spaced ones.
 * ``CauchyProcess.sample_at()`` no longer fails when its random time change
   makes a very large jump.
 * :py:class:`~samplepaths.continuous.VarianceGammaProcess` has the spread of

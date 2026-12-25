@@ -137,7 +137,7 @@ Three processes are Brownian motions conditioned on their path:
   at time ``t``
 * :py:class:`~samplepaths.continuous.BrownianExcursion` stays nonnegative
   and returns to zero at time ``t``; ``sample_at()`` is exact, while
-  ``sample()`` is slightly too low when ``n`` is small
+  ``sample()`` is too low, by less the larger ``n`` is
 * :py:class:`~samplepaths.continuous.BrownianMeander` stays nonnegative; its
   endpoint is random, or fixed with ``sample_with_endpoint()``
 
