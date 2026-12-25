@@ -10,7 +10,8 @@ which are installed automatically:
 * ``numpy`` 2.2 or newer, used for most calculations
 * ``scipy`` 1.15 or newer, used to generate certain random variables
 
-It is tested on Python 3.11, 3.12, 3.13 and 3.14 on Linux, macOS and Windows.
+It is tested on Python 3.11, 3.12, 3.13 and 3.14 on
+Linux and Windows, and on Python 3.14 on macOS.
 
 Installing from PyPI
 --------------------

@@ -55,3 +55,5 @@ Project
 * **Enable the version updates of Dependabot.** They are off, as in every
   fork, so ``dependabot.yml`` does nothing. They are enabled in the settings
   of the repository.
+* **Pin the actions of the workflows to commits** instead of tags, above all
+  in the one which publishes to PyPI. Dependabot can then update them.
