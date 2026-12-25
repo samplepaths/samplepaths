@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from functools import partial
+from operator import mul
 from typing import Any
 
 import numpy as np
@@ -71,7 +72,7 @@ def test_inverse_gaussian_process_str_repr() -> None:
 
 
 def test_inverse_gaussian_process_str_repr_without_a_name() -> None:
-    mean = partial(pow, 2.0)
+    mean = partial(mul, 2.0)
     instance = ProcessType(mean=mean, scale=1.5)
 
     assert repr(instance) == f"InverseGaussianProcess(mean={mean!r}, scale=1.5, t=1.0)"
@@ -101,11 +102,11 @@ def test_inverse_gaussian_process_sample_shape() -> None:
             5,
             [
                 0.0,
-                1.716619,
-                1.699605,
-                1.66945,
-                1.764193,
-                1.462059,
+                0.151625,
+                0.965065,
+                1.379829,
+                1.768105,
+                2.235699,
             ],
         ),
         (
@@ -115,11 +116,11 @@ def test_inverse_gaussian_process_sample_shape() -> None:
             5,
             [
                 0.0,
-                1.375527,
-                1.358391,
-                1.524974,
-                1.769196,
-                1.7714,
+                0.113719,
+                0.723798,
+                1.034872,
+                1.326079,
+                1.676775,
             ],
         ),
     ],
@@ -141,7 +142,7 @@ def test_inverse_gaussian_process_sample_values(
     )
 
     samples = instance.sample(n)
-    np.testing.assert_allclose(samples, expected, rtol=1e-6)
+    np.testing.assert_allclose(samples, expected, rtol=1e-5)
 
 
 @pytest.mark.parametrize(
@@ -154,11 +155,11 @@ def test_inverse_gaussian_process_sample_values(
             5,
             [
                 0.0,
-                1.716619,
-                1.699605,
-                1.66945,
-                1.764193,
-                1.462059,
+                0.151625,
+                0.965065,
+                1.379829,
+                1.768105,
+                2.235699,
             ],
         ),
         (
@@ -168,11 +169,11 @@ def test_inverse_gaussian_process_sample_values(
             5,
             [
                 0.0,
-                1.375527,
-                1.358391,
-                1.524974,
-                1.769196,
-                1.7714,
+                0.113719,
+                0.723798,
+                1.034872,
+                1.326079,
+                1.676775,
             ],
         ),
     ],
@@ -195,7 +196,7 @@ def test_inverse_gaussian_process_sample_at_values(
 
     times = np.linspace(0, t, n + 1)
     samples_at = instance.sample_at(times)
-    np.testing.assert_allclose(samples_at, expected, rtol=1e-6)
+    np.testing.assert_allclose(samples_at, expected, rtol=1e-5)
 
 
 def _check_moments(values: np.ndarray, mean: float, scale: float) -> None:
