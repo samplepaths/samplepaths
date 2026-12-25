@@ -41,16 +41,61 @@ def _power(base: float, exponent: float) -> float:
     return float(np.float64(base) ** exponent)
 
 
+def _advance_constant(
+    noise: npt.NDArray[np.float64],
+    initial: float,
+    delta_t: float,
+    speed: float,
+    mean: float,
+    vol: float,
+    volexp: float,
+) -> list[float]:
+    """Return the values after the initial one for constant parameters.
+
+    Each loop is a list comprehension which carries the state along in ``x``,
+    faster than a loop which appends to a list.
+    """
+    x = initial
+    gns: list[float] = noise.tolist()
+
+    if volexp == 0:
+        return [x := x + (speed * (mean - x) * delta_t + vol * gn) for gn in gns]
+
+    if volexp == 1:
+        return [x := x + (speed * (mean - x) * delta_t + vol * x * gn) for gn in gns]
+
+    try:
+        # The power of a positive state is written out, without a call.
+        return [
+            x := x
+            + (
+                speed * (mean - x) * delta_t
+                + vol * (x**volexp if x > 0.0 else _power(x, volexp)) * gn
+            )
+            for gn in gns
+        ]
+    except OverflowError:
+        # A power is too large for a float. Start again with the function
+        # which returns infinity for it.
+        x = initial
+        return [
+            x := x + (speed * (mean - x) * delta_t + vol * _power(x, volexp) * gn) for gn in gns
+        ]
+
+
 def advance_one(
-    gns: list[float],
+    noise: npt.NDArray[np.float64],
     x: float,
     delta_t: float,
     values: Values,
     functions: Functions,
-) -> list[float]:
+) -> npt.NDArray[np.float64]:
     """Apply the Euler-Maruyama method to one realization of the noise.
 
-    :param gns: the increments of the Wiener process
+    The loops use plain Python floats, which are several times faster than
+    NumPy scalars, with the same arithmetic.
+
+    :param noise: the increments of the Wiener process
     :param x: the initial value
     :param delta_t: the length of a time step
     :param values: the parameters which are numbers
@@ -62,28 +107,15 @@ def advance_one(
     s = [x]
 
     if speed is not None and mean is not None and vol is not None and volexp is not None:
-        # Constant parameters: no function calls inside the loop.
-        if volexp == 0:
-            for gn in gns:
-                x += speed * (mean - x) * delta_t + vol * gn
-                s.append(x)
-        elif volexp == 1:
-            for gn in gns:
-                x += speed * (mean - x) * delta_t + vol * x * gn
-                s.append(x)
-        else:
-            for gn in gns:
-                x += speed * (mean - x) * delta_t + vol * _power(x, volexp) * gn
-                s.append(x)
-
-        return s
+        s += _advance_constant(noise, x, delta_t, speed, mean, vol, volexp)
+        return np.fromiter(s, np.float64, len(s))
 
     # At least one parameter is a function. The functions are called at
     # every step, in the order speed, mean, vol and volexp.
     speed_function, mean_function, vol_function, volexp_function = functions
 
     t = 0.0
-    for gn in gns:
+    for gn in noise.tolist():
         t += delta_t
         a = speed if speed is not None else float(speed_function(t))
         m = mean if mean is not None else float(mean_function(t))
@@ -92,7 +124,7 @@ def advance_one(
         x += a * (m - x) * delta_t + v * _power(x, g) * gn
         s.append(x)
 
-    return s
+    return np.fromiter(s, np.float64, len(s))
 
 
 def advance_together(

@@ -8,6 +8,20 @@ minor version. Times were measured as described in
 Changes which are merged and not released yet are listed here, under a
 heading "Unreleased". At a release they move to the page of their version.
 
+Unreleased
+----------
+
+Realizations of ``sample()`` and ``sample_at()`` for a given seed are
+identical bit for bit to those of version 0.8.0.
+
+Changed
+~~~~~~~
+
+* **Faster single realizations of the diffusion processes** with constant
+  parameters. ``sample(4096)`` takes about 40% less time for a volatility
+  exponent other than 0 and 1, as in the Cox-Ingersoll-Ross and the CEV
+  process, and about 10% less for the others, such as the Vasicek process.
+
 Versions
 --------
 

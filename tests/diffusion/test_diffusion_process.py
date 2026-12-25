@@ -125,6 +125,10 @@ def _euler_maruyama(
         ({"speed": -0.3, "mean": 1.0, "vol": 0.4, "volexp": 1.0}, 2.0),
         ({"speed": 1.0, "mean": 1.0, "vol": 0.3, "volexp": 0.5}, 2.0),
         ({"speed": 2, "mean": 1, "vol": 1, "volexp": 2}, 1),
+        # the state changes its sign, which an integer power allows
+        ({"speed": 1.0, "mean": 0.0, "vol": 0.5, "volexp": 2.0}, -1.0),
+        # the state grows until its power is too large for a float
+        ({"speed": 1.0, "mean": 0.0, "vol": 3.0, "volexp": 3.0}, 50.0),
         # functions for some or all of the parameters
         ({"speed": lambda t: 1 + t, "mean": lambda t: np.cos(t), "vol": 0.3, "volexp": 0.0}, 1.2),
         (
@@ -177,6 +181,16 @@ def test_diffusion_process_zero_state_with_negative_exponent() -> None:
 
     assert samples[0] == 0.0
     assert not np.all(np.isfinite(samples[1:]))
+
+
+def test_diffusion_process_overflow_of_the_power_is_infinite() -> None:
+    instance = ProcessType(volexp=3.0, rng=np.random.default_rng(1))
+
+    with pytest.warns(RuntimeWarning, match="overflow"):
+        samples = instance.sample_with_initial(n=4, initial=1e200)
+
+    assert samples[0] == 1e200
+    assert np.isinf(samples[1])
 
 
 def test_diffusion_process_parameter_change_after_construction() -> None:

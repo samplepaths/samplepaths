@@ -14,16 +14,16 @@ Sampling
   an idle machine, so that its numbers stay comparable.
 * **Measure the rough volatility models** on the same occasion. They are
   missing from :doc:`/guide/performance/timings`.
+* **Measure single realizations of the diffusion processes** as well, for the
+  same table and for :doc:`comparison/speed`. Those with a fractional
+  exponent, such as the Cox-Ingersoll-Ross process, became faster after both
+  were measured.
 * **Quasi-random and antithetic sampling.** For Monte Carlo estimates,
   reducing the variance gives more accuracy per realization than more speed.
   It needs a decision on the interface first: an argument of
   ``sample_paths()``, or a generator which the process accepts.
 * **Exact methods for more processes.** The Heston price could use the exact
   scheme of Broadie and Kaya where accuracy matters more than time.
-* **Faster single realizations of the general diffusion process.** One
-  realization of a Cox-Ingersoll-Ross or a CEV process is 5 to 14 times
-  slower than compiled code. Its loop already uses Python floats; the
-  remaining cost is the parameters which may be functions of time.
 
 Models
 ------
