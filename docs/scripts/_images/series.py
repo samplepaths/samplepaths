@@ -16,6 +16,7 @@ from samplepaths import (
     CorrelatedBrownianMotions,
     CorrelatedFractionalBrownianMotions,
     DirichletProcess,
+    DoubleHestonModel,
     EGARCHProcess,
     FractionalGaussianNoise,
     GARCHProcess,
@@ -31,6 +32,7 @@ from samplepaths import (
     SABRModel,
     SARIMAProcess,
     TGARCHProcess,
+    TwoFactorBergomiModel,
     TwoFactorCoxIngersollRossModel,
 )
 
@@ -138,6 +140,12 @@ def make_multivariate(output: Path) -> None:
     )
     plot_components(
         output,
+        "double_heston_model",
+        "Double Heston model",
+        DoubleHestonModel(speed=(8.0, 0.5), vol=(0.5, 0.12), t=3),
+    )
+    plot_components(
+        output,
         "hull_white_two_factor_model",
         "Two-factor Hull-White model",
         HullWhiteTwoFactorModel(
@@ -150,6 +158,12 @@ def make_multivariate(output: Path) -> None:
         "Two-factor Cox-Ingersoll-Ross model",
         TwoFactorCoxIngersollRossModel(t=5),
         together=True,
+    )
+    plot_components(
+        output,
+        "two_factor_bergomi_model",
+        "Two-factor Bergomi model",
+        TwoFactorBergomiModel(t=3),
     )
     plot_components(
         output,

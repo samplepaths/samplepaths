@@ -43,3 +43,6 @@ Bibliographical Sources
 * Broadie, Mark, and Özgür Kaya. "Exact simulation of stochastic volatility and other affine jump diffusion processes." Operations Research 54, no. 2 (2006): 217-231.
 * Glasserman, Paul, and Kyoung-Kuk Kim. "Gamma expansion of the Heston stochastic volatility model." Finance and Stochastics 15, no. 2 (2011): 267-296.
 * Pitman, Jim, and Marc Yor. "A decomposition of Bessel bridges." Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete 59, no. 4 (1982): 425-457.
+* Christoffersen, Peter, Steven Heston, and Kris Jacobs. "The shape and term structure of the index option smirk: Why multifactor stochastic volatility models work so well." Management Science 55, no. 12 (2009): 1914-1932.
+* Bergomi, Lorenzo. "Smile dynamics II." Risk (2005): 67-73.
+* Bergomi, Lorenzo. Stochastic volatility modeling. CRC Press, 2016.

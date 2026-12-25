@@ -114,6 +114,19 @@ The processes
    step is longer than :math:`2 \pi / \kappa`, as the terms then decrease
    later. The rest is one gamma variate with the same mean and variance.
 
+**The double Heston model is the product of two Heston models.**
+   Its two variances are independent, each with its own part of the price, so
+   the price is the product of two independent prices. It is generated that
+   way, which leaves one implementation of the scheme to maintain.
+
+**The factors of the two-factor Bergomi model are normalized.**
+   The weights are :math:`1 - \theta` and :math:`\theta`, scaled so that
+   ``volvol`` is the volatility of the variance, as in the book of Bergomi.
+   His paper of 2005 gives the first factor a weight of 1 and does not scale,
+   so that the volatility of the variance depends on every parameter. The
+   factors and the noise of the price are drawn from their joint distribution
+   over a step, so only the price depends on the size of the step.
+
 **No Hull-White class with one factor.**
    It is the ``ExtendedVasicekProcess`` with a mean given as a function of
    time. A second class for the same equation would be two things to

@@ -95,6 +95,10 @@ CASES: list[tuple[str, dict[str, Any]]] = [
     ),
     ("CorrelatedBrownianMotions", {"correlation": [[1, 0.5, 0.2], [0.5, 1, -0.3], [0.2, -0.3, 1]]}),
     ("CorrelatedFractionalBrownianMotions", {"hurst": 0.3, "correlation": -0.6, "t": 2.0}),
+    (
+        "DoubleHestonModel",
+        {"drift": 0.1, "correlation": (-0.8, 0.3), "initial_variance": (0.05, 0.01), "t": 2.0},
+    ),
     ("HestonModel", {"drift": 0.1, "speed": 2.0, "vol": 0.3, "initial_variance": 0.09, "t": 2.0}),
     ("RoughBergomiModel", {"drift": 0.1, "hurst": 0.1, "correlation": -0.8, "t": 2.0}),
     ("RoughBergomiModel", {"hurst": 0.3, "forward_variance": lambda t: 0.04 + 0.02 * t}),
@@ -111,6 +115,11 @@ CASES: list[tuple[str, dict[str, Any]]] = [
         "TwoFactorCoxIngersollRossModel",
         {"speed": (2.0, 0.2), "mean": (0.02, 0.03), "vol": (0.1, 0.05), "initial": (0.05, 0.01)},
     ),
+    (
+        "TwoFactorBergomiModel",
+        {"drift": 0.1, "volvol": 1.2, "factor_correlation": 0.4, "correlation": (-0.7, 0.1)},
+    ),
+    ("TwoFactorBergomiModel", {"forward_variance": lambda t: 0.04 + 0.02 * t, "t": 2.0}),
     ("BernoulliProcess", {"p": 0.3}),
     ("ChineseRestaurantProcess", {"discount": 0.5, "strength": 2.0}),
     ("DirichletProcess", {"alpha": 5}),

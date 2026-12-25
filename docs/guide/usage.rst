@@ -161,18 +161,20 @@ dedicated methods:
    * - ``sample_with_initial(n, initial)``
      - :py:class:`~samplepaths.continuous.GeometricBrownianMotion`,
        :py:class:`~samplepaths.continuous.FractionalGeometricBrownianMotion`,
-       all diffusion processes and the Heston, Bates, SABR, rough Bergomi,
-       rough Heston and two-factor Hull-White models
+       all diffusion processes and the Heston, double Heston, Bates, SABR,
+       two-factor Bergomi, rough Bergomi, rough Heston and two-factor
+       Hull-White models
    * - ``sample_at_with_initial(times, initial)``
      - :py:class:`~samplepaths.continuous.GeometricBrownianMotion`, the
        Vasicek, Ornstein-Uhlenbeck, Cox-Ingersoll-Ross and Ho-Lee processes
-       and the Heston, Bates, SABR, rough Bergomi and two-factor Hull-White
-       models
+       and the Heston, double Heston, Bates, SABR, two-factor
+       Bergomi, rough Bergomi and two-factor Hull-White models
    * - ``sample_paths_with_initial(n, paths, initial)``
      - :py:class:`~samplepaths.continuous.GeometricBrownianMotion`,
        :py:class:`~samplepaths.continuous.FractionalGeometricBrownianMotion`,
-       all diffusion processes and the Heston, Bates, SABR, rough Bergomi,
-       rough Heston and two-factor Hull-White models
+       all diffusion processes and the Heston, double Heston, Bates, SABR,
+       two-factor Bergomi, rough Bergomi, rough Heston and two-factor
+       Hull-White models
    * - ``sample_with_endpoint(n, b)`` and
        ``sample_at_with_endpoint(times, b)``
      - :py:class:`~samplepaths.continuous.BrownianMeander`

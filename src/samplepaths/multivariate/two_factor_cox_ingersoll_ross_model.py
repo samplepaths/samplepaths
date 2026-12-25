@@ -1,7 +1,5 @@
 """Two-factor Cox-Ingersoll-Ross model."""
 
-from collections.abc import Sequence
-
 import numpy as np
 import numpy.typing as npt
 from numpy.random import Generator
@@ -9,27 +7,12 @@ from numpy.random import Generator
 from .._compat import override
 from .._square_root import square_root_paths, square_root_values
 from .._times import steps_from_zero
-from ..utils.validation import check_coefficients
+from ._pairs import Pair, check_pair
 from .vector_process import VectorProcess
 
 #: Number of realizations from which the values of all realizations are
 #: drawn together at each step, instead of one realization after the other.
 _VECTORIZE_FROM_PATHS = 8
-
-Pair = float | Sequence[float]
-
-
-def _pair(value: object, name: str, *, positive: bool) -> tuple[float, float]:
-    """Check one value for each factor, or one for both."""
-    values = check_coefficients(value=value, name=name)
-    if len(values) == 1:
-        values = values * 2
-    if len(values) != 2:
-        raise ValueError(f"{name} must hold one value for each of the two factors; got {values}.")
-    if min(values) < 0 or (positive and min(values) == 0):
-        kind = "positive" if positive else "nonnegative"
-        raise ValueError(f"{name} values must be {kind}; got {values}.")
-    return values[0], values[1]
 
 
 class TwoFactorCoxIngersollRossModel(VectorProcess):
@@ -105,7 +88,7 @@ class TwoFactorCoxIngersollRossModel(VectorProcess):
 
     @speed.setter
     def speed(self, value: Pair) -> None:
-        self.__speed = _pair(value, "Speed", positive=True)
+        self.__speed = check_pair(value, "Speed", positive=True)
 
     @property
     def mean(self) -> tuple[float, float]:
@@ -114,7 +97,7 @@ class TwoFactorCoxIngersollRossModel(VectorProcess):
 
     @mean.setter
     def mean(self, value: Pair) -> None:
-        self.__mean = _pair(value, "Mean", positive=False)
+        self.__mean = check_pair(value, "Mean", positive=False)
 
     @property
     def vol(self) -> tuple[float, float]:
@@ -123,7 +106,7 @@ class TwoFactorCoxIngersollRossModel(VectorProcess):
 
     @vol.setter
     def vol(self, value: Pair) -> None:
-        self.__vol = _pair(value, "Volatility", positive=False)
+        self.__vol = check_pair(value, "Volatility", positive=False)
 
     @property
     def initial(self) -> tuple[float, float]:
@@ -132,7 +115,7 @@ class TwoFactorCoxIngersollRossModel(VectorProcess):
 
     @initial.setter
     def initial(self, value: Pair | None) -> None:
-        self.__initial = None if value is None else _pair(value, "Initial", positive=False)
+        self.__initial = None if value is None else check_pair(value, "Initial", positive=False)
 
     @override
     def _sample_paths(self, n: int, paths: int) -> npt.NDArray[np.float64]:

@@ -59,11 +59,13 @@ from .multivariate import (
     BatesModel,
     CorrelatedBrownianMotions,
     CorrelatedFractionalBrownianMotions,
+    DoubleHestonModel,
     HestonModel,
     HullWhiteTwoFactorModel,
     RoughBergomiModel,
     RoughHestonModel,
     SABRModel,
+    TwoFactorBergomiModel,
     TwoFactorCoxIngersollRossModel,
 )
 from .noise import (
@@ -147,11 +149,13 @@ __all__ = [
     "BatesModel",
     "CorrelatedBrownianMotions",
     "CorrelatedFractionalBrownianMotions",
+    "DoubleHestonModel",
     "HestonModel",
     "HullWhiteTwoFactorModel",
     "RoughBergomiModel",
     "RoughHestonModel",
     "SABRModel",
+    "TwoFactorBergomiModel",
     "TwoFactorCoxIngersollRossModel",
     # noise
     "BlueNoise",
