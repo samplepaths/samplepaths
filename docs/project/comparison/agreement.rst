@@ -9,7 +9,8 @@ generated one realization at a time), and one number per realization was
 compared with a two-sample Kolmogorov-Smirnov test. The processes on a time
 interval have 64 increments; the time series have 300 values, enough to
 forget their start, which the two packages choose differently.
-Reproduce it with:
+For a summary which assumes no knowledge of either package, see
+:doc:`article`. Reproduce the comparison with:
 
 .. code-block:: bash
 
