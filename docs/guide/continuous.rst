@@ -61,6 +61,15 @@ Overview
    * - :py:class:`~samplepaths.continuous.NormalInverseGaussianProcess`
      - ``alpha``, ``beta``, ``delta``, ``mu``, ``t``
      - yes
+   * - :py:class:`~samplepaths.continuous.BilateralGammaProcess`
+     - ``shape_up``, ``rate_up``, ``shape_down``, ``rate_down``, ``t``
+     - yes
+   * - :py:class:`~samplepaths.continuous.CGMYProcess`
+     - ``intensity``, ``tempering_down``, ``tempering_up``, ``stability``, ``t``
+     - yes
+   * - :py:class:`~samplepaths.continuous.TemperedStableSubordinator`
+     - ``intensity``, ``tempering``, ``stability``, ``t``
+     - yes
    * - :py:class:`~samplepaths.continuous.CompoundPoissonProcess`
      - ``rate``, ``jumps``, ``t``
      - yes

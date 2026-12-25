@@ -59,6 +59,32 @@ here an inverse Gaussian process. ``alpha`` sets how heavy its tails are and
     nig = NormalInverseGaussianProcess(alpha=2.0, beta=-0.5, delta=1.0, t=1)
     path = nig.sample(512)
 
+A :py:class:`~samplepaths.continuous.BilateralGammaProcess` is the difference
+of two gamma processes, which gives the jumps up and the jumps down an
+intensity and a rate of their own.
+
+A :py:class:`~samplepaths.continuous.CGMYProcess` adds a parameter,
+``stability``, for the small jumps: from many of them to infinitely many whose
+sizes no longer add up to a finite number, above 1. ``tempering_down`` and
+``tempering_up`` set how fast large jumps get rare. A
+:py:class:`~samplepaths.continuous.TemperedStableSubordinator` has the jumps up
+only, with a stability below 1, and serves as a random clock.
+
+.. code-block:: python
+
+    from samplepaths import BilateralGammaProcess, CGMYProcess
+
+    gammas = BilateralGammaProcess(shape_up=2, rate_up=10, shape_down=1, rate_down=5)
+    path = gammas.sample(512)
+
+    cgmy = CGMYProcess(intensity=0.1, tempering_down=5, tempering_up=10, stability=1.4)
+    path = cgmy.sample(512)
+
+Their increments are drawn from the exact distribution over a step of any
+length. The CGMY process draws them by rejection, in more parts the longer the
+step, so its time depends on the parameters: it grows with the variance of the
+process and with the square of the tempering when the stability is near 2.
+
 Compound Poisson process
 ~~~~~~~~~~~~~~~~~~~~~~~~
 

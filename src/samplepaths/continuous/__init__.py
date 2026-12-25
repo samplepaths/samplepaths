@@ -1,11 +1,13 @@
 """Continuous-time processes."""
 
 from .bessel_process import BesselProcess
+from .bilateral_gamma_process import BilateralGammaProcess
 from .brownian_bridge import BrownianBridge
 from .brownian_excursion import BrownianExcursion
 from .brownian_meander import BrownianMeander
 from .brownian_motion import BrownianMotion
 from .cauchy_process import CauchyProcess
+from .cgmy_process import CGMYProcess
 from .compound_poisson_process import CompoundPoissonProcess
 from .fractional_brownian_motion import FractionalBrownianMotion
 from .fractional_geometric_brownian_motion import FractionalGeometricBrownianMotion
@@ -21,6 +23,7 @@ from .multifractional_brownian_motion import MultifractionalBrownianMotion
 from .normal_inverse_gaussian_process import NormalInverseGaussianProcess
 from .poisson_process import PoissonProcess
 from .squared_bessel_process import SquaredBesselProcess
+from .tempered_stable_subordinator import TemperedStableSubordinator
 from .variance_gamma_process import VarianceGammaProcess
 from .wiener_process import WienerProcess
 
@@ -44,6 +47,9 @@ __all__ = [
     "MixedPoissonProcess",
     "MultifractionalBrownianMotion",
     "NormalInverseGaussianProcess",
+    "BilateralGammaProcess",
+    "CGMYProcess",
+    "TemperedStableSubordinator",
     "PoissonProcess",
     "SquaredBesselProcess",
     "VarianceGammaProcess",
