@@ -70,7 +70,9 @@ def test_antithetic_pairs_or_error(name: str, kwargs: dict[str, Any], workers: i
 
     # The first half are ordinary realizations, the second half are others.
     assert sampled.shape == (40, *ordinary.shape[1:])
-    np.testing.assert_array_equal(sampled[:20], ordinary)
+    # The last digit may differ: on some processors, functions such as exp round
+    # a value differently depending on its place in an array.
+    np.testing.assert_allclose(sampled[:20], ordinary, rtol=1e-12, atol=1e-12)
     differs = np.any(flat(sampled[20:]) != flat(sampled[:20]), axis=1)
     assert differs.all()
 
