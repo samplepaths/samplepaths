@@ -127,6 +127,14 @@ The processes
    factors and the noise of the price are drawn from their joint distribution
    over a step, so only the price depends on the size of the step.
 
+**BrownianExcursion.sample_at() does not use the method of sample().**
+   ``sample()`` rotates a bridge to start at its minimum, which needs equal
+   steps and is too low with few of them. ``sample_at()`` is the norm of
+   three independent bridges, which is exact at any times. Keeping the
+   rotation for equally spaced times would have kept their results for a
+   seed, but with 4 steps the mean halfway was 0.51 instead of 0.80, and the
+   distribution would jump when one time moves a little.
+
 **No Hull-White class with one factor.**
    It is the ``ExtendedVasicekProcess`` with a mean given as a function of
    time. A second class for the same equation would be two things to

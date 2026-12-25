@@ -25,9 +25,10 @@ class MultifractionalBrownianMotion(BaseTimeProcess):
 
     A multifractional Brownian motion generalizes a fractional Brownian
     motion with a Hurst parameter which is a function of time,
-    :math:`h(t)`. If the Hurst is constant, the process is a fractional
-    Brownian motion. If Hurst is constant equal to 0.5, the process is a
-    Brownian motion.
+    :math:`h(t)`. This is the Riemann-Liouville type: with a constant Hurst
+    parameter it is the Riemann-Liouville process, whose increments are not
+    stationary, and not a fractional Brownian motion. If the Hurst parameter
+    is constant and equal to 0.5, both are a Brownian motion.
 
     Approximate method originally proposed for fBm in
 
