@@ -71,8 +71,10 @@ nitpick_ignore = [
     ("py:class", "numpy._typing.ArrayLike"),
     ("py:class", "numpy.typing.ArrayLike"),
     ("py:class", "ArrayLike"),
-    # Internal base class of the processes built on Brownian motion.
+    # Internal base classes.
     ("py:class", "samplepaths.continuous.brownian_base.BrownianBase"),
+    ("py:class", "samplepaths.continuous.levy_process.LevyProcess"),
+    ("py:class", "samplepaths.multivariate._heston_model.heston_parameters.HestonParameters"),
 ]
 
 autodoc_member_order = "bysource"
