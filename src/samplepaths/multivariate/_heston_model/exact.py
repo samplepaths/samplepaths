@@ -18,7 +18,9 @@ if TYPE_CHECKING:
 
 #: Number of terms of the gamma expansion which are drawn. The others are
 #: replaced by one gamma variate with the mean and the variance of their sum.
-TERMS = 20
+#: Over a step longer than 2 pi divided by the speed of reversion the terms
+#: decrease later, and their number grows with the step.
+_TERMS = 20
 
 
 def _variances(
@@ -47,14 +49,15 @@ def _variances(
     return variances, counts
 
 
-def _sums_of_remainder(ratio: float) -> tuple[float, float, float]:
+def _sums_of_remainder(terms: int, ratio: float) -> tuple[float, float, float]:
     r"""Return the sums of :math:`(k^2 + a^2)^{-p}` over the terms not drawn.
 
+    :param terms: the number of terms which are drawn
     :param ratio: the number :math:`a`
     :returns: the sums for the powers 1, 2 and 3
     """
-    last = 10_000 + 10 * math.ceil(ratio)
-    inverse = 1.0 / (np.arange(TERMS + 1.0, last + 1.0) ** 2 + ratio**2)
+    last = 10_000 + 10 * terms
+    inverse = 1.0 / (np.arange(terms + 1.0, last + 1.0) ** 2 + ratio**2)
     # The integral stands for the terms after the last one. They are
     # negligible for the higher powers.
     first = float(inverse.sum()) + math.atan(ratio / (last + 0.5)) / ratio
@@ -96,15 +99,16 @@ def _integrals(
     intensity = 4.0 / vol**2
     shapes = 2.0 * speed * mean / vol**2 + 2.0 * counts
 
+    terms = math.ceil(_TERMS * max(1.0, ratio))
     total = np.zeros_like(ends)
-    for k in range(1, TERMS + 1):
+    for k in range(1, terms + 1):
         denominator = k**2 + ratio**2
         poisson = rng.poisson(intensity * k**2 / denominator * ends)
         total += unit / denominator * rng.standard_gamma(shapes + poisson)
 
     # A gamma variate of shape a + P has the mean a + m and the variance
     # a + 2 m when P is Poisson with the mean m.
-    first, second, third = _sums_of_remainder(ratio)
+    first, second, third = _sums_of_remainder(terms, ratio)
     in_mean = intensity * (first - ratio**2 * second)
     in_variance = 2.0 * intensity * (second - ratio**2 * third)
     means = shapes * first + in_mean * ends
@@ -128,8 +132,9 @@ def exact_steps(
     # length is again a square-root process.
     delta_t = model.t / n
     speed, mean, vol = model.speed * delta_t, model.mean * delta_t, model.vol * delta_t
+    initial = model.initial_variance * delta_t
     variances, counts = _variances(
-        model.rng, n, paths, speed=speed, mean=mean, vol=vol, initial=model.initial_variance * delta_t
+        model.rng, n, paths, speed=speed, mean=mean, vol=vol, initial=initial
     )
     integrals = _integrals(
         model.rng, variances[:-1] + variances[1:], counts, speed=speed, mean=mean, vol=vol
