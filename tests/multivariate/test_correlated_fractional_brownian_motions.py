@@ -57,9 +57,7 @@ def test_invalid_parameters(kwargs: dict[str, Any], error_type: type) -> None:
 def test_str_repr() -> None:
     instance = ProcessType(**KWARGS)
 
-    assert str(instance) == (
-        "2 correlated fractional Brownian motions with Hurst 0.3 on [0, 2.0]"
-    )
+    assert str(instance) == "2 correlated fractional Brownian motions with Hurst 0.3 on [0, 2.0]"
     assert repr(instance) == (
         "CorrelatedFractionalBrownianMotions(hurst=0.3,"
         " correlation=[[1.0, -0.6], [-0.6, 1.0]], t=2.0)"
@@ -85,14 +83,18 @@ def test_sample_invalid_n(n: Any, error_type: type) -> None:
 def test_sample_values() -> None:
     samples = ProcessType(**KWARGS, rng=np.random.default_rng(1234567890)).sample(4)
 
-    np.testing.assert_allclose(samples[0], [0.0], rtol=1e-6)
-    np.testing.assert_allclose(samples[1], [0.0], rtol=1e-6)
+    np.testing.assert_allclose(
+        samples[0], [0.0, -0.0999953483, 1.1171318192, 1.2379862372, 1.3434352053], rtol=1e-6
+    )
+    np.testing.assert_allclose(
+        samples[1], [0.0, 0.7002146919, 0.1677494121, 0.6673543542, 1.028520475], rtol=1e-6
+    )
 
 
 def test_sample_at_values() -> None:
     samples = ProcessType(**KWARGS, rng=np.random.default_rng(1234567890)).sample_at([0.5, 2.0])
 
-    np.testing.assert_allclose(samples, [[0.0]], rtol=1e-6)
+    np.testing.assert_allclose(samples, [[1.3329891659, 0.3081314574], [0.1402654915, 0.9097449256]], rtol=1e-6)
 
 
 def test_sample_at_shape() -> None:

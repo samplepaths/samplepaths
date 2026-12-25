@@ -90,8 +90,9 @@ The processes
    the process exists, but the circulant matrix of the Davies-Harte method
    can still have negative eigenvalues near it: with a Hurst parameter of
    0.99 beside a smaller one, the squared correlation was up to 9% too high
-   for the matrix. An exact method would need a second algorithm whose time
-   grows with the cube of the number of steps. With one Hurst parameter every
+   for the matrix. Drawing from the full covariance matrix instead would be
+   exact, but it is a second algorithm whose time grows with the cube of the
+   number of steps. With one Hurst parameter every
    correlation matrix is allowed and the existing noise is reused.
 
 **The rough models are limited to a Hurst parameter of 1/2.**
