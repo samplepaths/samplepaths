@@ -146,8 +146,9 @@ def test_bilateral_gamma_with_equal_shapes_is_variance_gamma() -> None:
     first = BilateralGammaProcess(rate_up=rate, rate_down=rate, rng=rng)
     second = VarianceGammaProcess(rng=rng)
 
-    pair = (process.sample_paths(8, 50_000)[:, -1] for process in (first, second))
-    assert ks_2samp(*pair).pvalue > 1e-3
+    ours = first.sample_paths(8, 50_000)[:, -1]
+    theirs = second.sample_paths(8, 50_000)[:, -1]
+    assert ks_2samp(ours, theirs).pvalue > 1e-3
 
 
 @pytest.mark.parametrize(
