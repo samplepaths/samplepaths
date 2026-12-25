@@ -35,6 +35,11 @@ class CGMYProcess(LevyProcess):
     an infinite one, as those of a Brownian motion. In the limit
     :math:`Y \to 0` it is a variance gamma process.
 
+    The process has the mean
+    :math:`t C \Gamma(1 - Y) \left(M^{Y - 1} - G^{Y - 1}\right)`. For
+    :math:`Y > 1` the small jumps are compensated, so that jumps up lower the
+    mean and jumps down raise it.
+
     The increments are drawn by rejection from stable variates. They are
     exact for :math:`Y < 1`, and for :math:`Y > 1` up to a probability below
     1e-13 for each variate.
@@ -45,7 +50,7 @@ class CGMYProcess(LevyProcess):
     :param tempering_up: the rate at which large jumps up get rare, or
         :math:`M` above
     :param stability: the activity of the small jumps, or :math:`Y` above,
-        between 0 and 2 but not 1; sampling slows down near 1 and
+        between 0 and 2 but not 1; sampling slows down near 1 and 2 and
         with a strong tempering
     :param t: the right hand endpoint of the time interval :math:`[0,t]`
         for the process
