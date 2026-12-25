@@ -33,3 +33,4 @@ Bibliographical Sources
 * Longstaff, Francis A., and Eduardo S. Schwartz. "Interest rate volatility and the term structure: A two-factor general equilibrium model." The Journal of Finance 47, no. 4 (1992): 1259-1282.
 * Hull, John, and Alan White. "Numerical procedures for implementing term structure models II: Two-factor models." The Journal of Derivatives 2, no. 2 (1994): 37-48.
 * Glasserman, Paul. Monte Carlo methods in financial engineering. Springer, 2004.
+* Christoffersen, Peter, Steven Heston, and Kris Jacobs. "The shape and term structure of the index option smirk: Why multifactor stochastic volatility models work so well." Management Science 55, no. 12 (2009): 1914-1932.

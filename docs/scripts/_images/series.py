@@ -15,6 +15,7 @@ from samplepaths import (
     ColoredNoise,
     CorrelatedBrownianMotions,
     DirichletProcess,
+    DoubleHestonModel,
     EGARCHProcess,
     FractionalGaussianNoise,
     GARCHProcess,
@@ -127,6 +128,12 @@ def make_multivariate(output: Path) -> None:
         BatesModel(
             drift=0.05, speed=3.0, mean=0.04, vol=0.5, correlation=-0.7, rate=4.0, jump_mean=-0.08
         ),
+    )
+    plot_components(
+        output,
+        "double_heston_model",
+        "Double Heston model",
+        DoubleHestonModel(speed=(8.0, 0.5), vol=(0.5, 0.12), t=3),
     )
     plot_components(
         output,

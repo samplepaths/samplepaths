@@ -90,6 +90,10 @@ CASES: list[tuple[str, dict[str, Any]]] = [
         {"drift": 0.1, "speed": 2.0, "vol": 0.3, "rate": 3.0, "initial_variance": 0.09, "t": 2.0},
     ),
     ("CorrelatedBrownianMotions", {"correlation": [[1, 0.5, 0.2], [0.5, 1, -0.3], [0.2, -0.3, 1]]}),
+    (
+        "DoubleHestonModel",
+        {"drift": 0.1, "correlation": (-0.8, 0.3), "initial_variance": (0.05, 0.01), "t": 2.0},
+    ),
     ("HestonModel", {"drift": 0.1, "speed": 2.0, "vol": 0.3, "initial_variance": 0.09, "t": 2.0}),
     ("RoughBergomiModel", {"drift": 0.1, "hurst": 0.1, "correlation": -0.8, "t": 2.0}),
     ("RoughBergomiModel", {"hurst": 0.3, "forward_variance": lambda t: 0.04 + 0.02 * t}),

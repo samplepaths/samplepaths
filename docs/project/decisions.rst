@@ -73,6 +73,11 @@ The processes
    the price then uses the discretization of Andersen. It costs more per
    step than a normal variate.
 
+**The double Heston model is the product of two Heston models.**
+   Its two variances are independent, each with its own part of the price, so
+   the price is the product of two independent prices. It is generated that
+   way, which leaves one implementation of the scheme to maintain.
+
 **No Hull-White class with one factor.**
    It is the ``ExtendedVasicekProcess`` with a mean given as a function of
    time. A second class for the same equation would be two things to

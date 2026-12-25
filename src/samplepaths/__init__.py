@@ -55,6 +55,7 @@ from .discrete import (
 from .multivariate import (
     BatesModel,
     CorrelatedBrownianMotions,
+    DoubleHestonModel,
     HestonModel,
     HullWhiteTwoFactorModel,
     RoughBergomiModel,
@@ -139,6 +140,7 @@ __all__ = [
     # multivariate
     "BatesModel",
     "CorrelatedBrownianMotions",
+    "DoubleHestonModel",
     "HestonModel",
     "HullWhiteTwoFactorModel",
     "RoughBergomiModel",
