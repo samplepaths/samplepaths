@@ -99,13 +99,16 @@ class VectorProcess(BaseTimeProcess):
         )
 
     @override
-    def sample_paths(self, n: int, paths: int, workers: int = 1) -> npt.NDArray[np.float64]:
+    def sample_paths(
+        self, n: int, paths: int, workers: int = 1, *, antithetic: bool = False
+    ) -> npt.NDArray[np.float64]:
         """Generate several independent realizations.
 
         :param n: the number of increments of each realization
         :param paths: the number of realizations
         :param workers: the number of threads to use
+        :param antithetic: whether to generate antithetic pairs
         :returns: a three-dimensional array of shape
             ``(paths, components, n + 1)``
         """
-        return super().sample_paths(n, paths, workers)
+        return super().sample_paths(n, paths, workers, antithetic=antithetic)

@@ -55,6 +55,7 @@ The workflows in `.github/workflows` call make targets only. A step which needs 
 4. Add the process to `CASES` in `tests/sample_paths/cases.py`; the tests of `sample_paths()` and the check of seeded results read it.
 5. Add an example named `docs/examples/<family>/plot_<module>.py`; a test fails without it.
 6. Override `_sample_paths` when all realizations can be generated together. A loop over steps in Python with all realizations in one array is the usual way. Check on a large batch whether threads help before setting `_parallel_paths`: many short NumPy calls on small arrays get slower with more threads.
+7. If a realization stays the same when all its normal numbers change their sign, set `_even_in_normals`. If the process does not support antithetic sampling, add it to `UNSUPPORTED` in `tests/sample_paths/test_antithetic.py`.
 
 A process with several components returns one array with a component axis: `(components, n + 1)` from `sample()` and `(paths, components, n + 1)` from `sample_paths()`.
 
