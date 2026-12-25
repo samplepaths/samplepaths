@@ -23,11 +23,14 @@ Which processes
      - normal
    * - :py:class:`~samplepaths.diffusion.CoxIngersollRossProcess`
      - a multiple of a noncentral chi-square variate
+   * - :py:class:`~samplepaths.multivariate.HestonModel` and
+       :py:class:`~samplepaths.multivariate.BatesModel`
+     - the variance as above; the price is lognormal given the variance at
+       both ends of the step and its integral over the step
 
-The parameters must be numbers, with a positive speed. The processes built
-on them are exact in the same way: the variance of the
-:doc:`Heston and Bates models <multivariate>` and the factors of the
-two-factor Cox-Ingersoll-Ross model.
+The parameters must be numbers, with a positive speed. The factors of the
+two-factor Cox-Ingersoll-Ross model are exact in the same way, without a
+method of their own.
 
 The methods
 -----------
@@ -35,8 +38,8 @@ The methods
 ``sample_exact(n, initial)`` and ``sample_paths_exact(n, paths, initial)``
 are the exact counterparts of ``sample_with_initial()`` and
 ``sample_paths_with_initial()``. ``sample()`` and ``sample_paths()`` keep
-using the Euler-Maruyama method, so their results for a given seed do not
-change.
+using the Euler-Maruyama method, or that of Andersen for the Heston and Bates
+models, so their results for a given seed do not change.
 
 .. code-block:: python
 
@@ -63,6 +66,35 @@ Compared with the Euler-Maruyama method:
   instead of 0.21 milliseconds, because no step is taken in Python. For the
   Cox-Ingersoll-Ross process a step costs about twice as much, 1.1 against
   0.46 milliseconds.
+
+The Heston and Bates models
+---------------------------
+
+``sample()`` of these models already draws the variance from its exact
+distribution, and approximates the price. ``sample_exact()`` gives the price
+its true distribution too, for any number of steps:
+
+.. code-block:: python
+
+    from samplepaths import HestonModel
+
+    heston = HestonModel(speed=0.5, mean=0.04, vol=1.0, correlation=-0.9, t=10)
+    final_prices = heston.sample_paths_exact(1, paths=100_000, initial=100.0)[:, 0, -1]
+
+This is the scheme of Broadie and Kaya (2006). The integral of the variance
+over a step, given the variance at its two ends, is an infinite sum of gamma
+variates (Glasserman and Kim, 2011). At least the first twenty are drawn, and
+one gamma variate with the right mean and variance stands for the others.
+This is the only approximation, and it is a small one: with the parameters
+above, where the variance is next to zero about half of the time, the
+distribution of 4 million final prices drawn in one step could not be told
+from the true one, computed from the characteristic function.
+
+A step costs many times that of ``sample()``, because it draws more than
+forty random numbers instead of two. Use ``sample_exact()`` with the few
+times at which the price is needed, and ``sample()`` for a fine grid, where
+its approximation is good. The rough Heston model has no exact method, and
+its ``sample_exact()`` raises ``NotImplementedError``.
 
 Sampling at chosen times
 ------------------------
@@ -96,8 +128,8 @@ return one row per component and one column per time:
      - exact
    * - :py:class:`~samplepaths.multivariate.HestonModel` and
        :py:class:`~samplepaths.multivariate.BatesModel`
-     - the variance is exact; the price is as accurate as the longest step
-       is short
+     - the variance is exact; the price is that of ``sample()``, as accurate
+       as the longest step is short
    * - :py:class:`~samplepaths.multivariate.RoughBergomiModel`
      - the variance is exact; the price is as accurate as the longest step
        is short

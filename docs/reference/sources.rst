@@ -40,3 +40,6 @@ Bibliographical Sources
 * Küchler, Uwe, and Stefan Tappe. "Bilateral gamma distributions and processes in financial mathematics." Stochastic Processes and their Applications 118, no. 2 (2008): 261-283.
 * Lavancier, Frederic, Anne Philippe, and Donatas Surgailis. "Covariance function of vector self-similar processes." Statistics & Probability Letters 79, no. 23 (2009): 2415-2421.
 * Amblard, Pierre-Olivier, Jean-Francois Coeurjolly, Frederic Lavancier, and Anne Philippe. "Basic properties of the multivariate fractional Brownian motion." Seminaires et Congres 28 (2013): 65-87.
+* Broadie, Mark, and Özgür Kaya. "Exact simulation of stochastic volatility and other affine jump diffusion processes." Operations Research 54, no. 2 (2006): 217-231.
+* Glasserman, Paul, and Kyoung-Kuk Kim. "Gamma expansion of the Heston stochastic volatility model." Finance and Stochastics 15, no. 2 (2011): 267-296.
+* Pitman, Jim, and Marc Yor. "A decomposition of Bessel bridges." Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete 59, no. 4 (1982): 425-457.

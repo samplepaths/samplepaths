@@ -116,9 +116,8 @@ price follows a Cox-Ingersoll-Ross process:
 The variance is drawn from its exact distribution at each step, so it is
 never negative and does not depend on the number of steps. The price uses
 the discretization of Andersen, whose error is small even for a few steps
-per year. ``sample_with_initial(n, initial)`` and
-``sample_paths_with_initial(n, paths, initial)`` choose the initial price,
-which is 1 otherwise.
+per year; :doc:`sample_exact() <exact>` has none. ``sample_with_initial()``
+and ``sample_paths_with_initial()`` choose the initial price, otherwise 1.
 
 .. code-block:: python
 
