@@ -17,8 +17,10 @@ UNSUPPORTED = {
     "BatesModel",
     "BernoulliProcess",
     "BesselProcess",
+    "BilateralGammaProcess",
     "BrownianExcursion",
     "BrownianMeander",
+    "CGMYProcess",
     "CauchyProcess",
     "ChineseRestaurantProcess",
     "CompoundPoissonProcess",
@@ -36,6 +38,7 @@ UNSUPPORTED = {
     "PoissonProcess",
     "RandomWalk",
     "SquaredBesselProcess",
+    "TemperedStableSubordinator",
     "TwoFactorCoxIngersollRossModel",
     "VarianceGammaProcess",
 }

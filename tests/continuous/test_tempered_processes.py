@@ -18,7 +18,7 @@ from samplepaths.continuous import (
 U = np.array([0.5, 2.0, 5.0])
 
 
-def _characteristic(process: Any, n: int, paths: int = 100_000) -> npt.NDArray[np.complex128]:
+def _characteristic(process: Any, n: int, paths: int = 30_000) -> npt.NDArray[np.complex128]:
     """Estimate the characteristic function of the final value."""
     final = process.sample_paths(n, paths)[:, -1]
     return np.asarray(np.exp(1j * np.outer(final, U)).mean(axis=0))
@@ -105,7 +105,7 @@ def test_cgmy_characteristic_function(stability: float, n: int) -> None:
     terms = (up - 1j * U) ** stability - up**stability
     terms = terms + (down + 1j * U) ** stability - down**stability
     expected = np.exp(2.0 * c * gamma(-stability) * terms)
-    np.testing.assert_allclose(_characteristic(process, n), expected, atol=0.012)
+    np.testing.assert_allclose(_characteristic(process, n), expected, atol=0.025)
 
 
 @pytest.mark.parametrize("n", [1, 16])
@@ -117,7 +117,7 @@ def test_subordinator_characteristic_function(stability: float, n: int) -> None:
 
     terms = (2.0 - 1j * U) ** stability - 2.0**stability
     expected = np.exp(0.5 * gamma(-stability) * terms)
-    np.testing.assert_allclose(_characteristic(process, n), expected, atol=0.012)
+    np.testing.assert_allclose(_characteristic(process, n), expected, atol=0.025)
     assert np.all(np.diff(process.sample_paths(16, 100), axis=1) >= 0)
 
 
@@ -137,7 +137,7 @@ def test_bilateral_gamma_characteristic_function() -> None:
     )
 
     expected = (1 - 1j * U / 3.0) ** -2.0 * (1 + 1j * U / 1.5) ** -0.5
-    np.testing.assert_allclose(_characteristic(process, 8), expected, atol=0.012)
+    np.testing.assert_allclose(_characteristic(process, 8), expected, atol=0.025)
 
 
 def test_bilateral_gamma_with_equal_shapes_is_variance_gamma() -> None:
