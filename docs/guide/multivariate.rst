@@ -2,8 +2,8 @@ Processes with Several Components
 =================================
 
 The :py:mod:`samplepaths.multivariate` module provides processes made of
-several quantities which evolve together: correlated Brownian motions, the
-models of a price or a rate together with its random volatility, and
+several quantities which evolve together: correlated Brownian motions and
+fractional Brownian motions, the models of a price or a rate together with its random volatility, and
 interest rate models with two factors.
 
 Overview
@@ -17,6 +17,8 @@ Overview
      - Components
    * - :py:class:`~samplepaths.multivariate.CorrelatedBrownianMotions`
      - any number of Brownian motions
+   * - :py:class:`~samplepaths.multivariate.CorrelatedFractionalBrownianMotions`
+     - any number of fractional Brownian motions with one Hurst parameter
    * - :py:class:`~samplepaths.multivariate.HestonModel`
      - a price and its variance
    * - :py:class:`~samplepaths.multivariate.BatesModel`
@@ -91,6 +93,35 @@ exponentials:
     motions = two.sample_paths(252, paths=10_000)
     volatility = np.array([[0.2], [0.3]])
     prices = 100 * np.exp(-volatility**2 / 2 * two.times + volatility * motions)
+
+Correlated fractional Brownian motions
+--------------------------------------
+
+.. image:: /_static/correlated_fractional_brownian_motions.png
+    :scale: 50%
+
+:py:class:`~samplepaths.multivariate.CorrelatedFractionalBrownianMotions`
+are the same for the
+:py:class:`~samplepaths.continuous.FractionalBrownianMotion`. All motions
+have the Hurst parameter ``hurst``, and the correlation is that of their
+values at any one time and of their increments over any one step:
+
+.. math::
+
+    \operatorname{cov}(B^i_s, B^j_t)
+    = \frac{\rho_{ij}}{2} \left(s^{2H} + t^{2H} - |t - s|^{2H}\right)
+
+.. code-block:: python
+
+    from samplepaths import CorrelatedFractionalBrownianMotions
+
+    rough = CorrelatedFractionalBrownianMotions(hurst=0.2, correlation=0.8)
+    first, second = rough.sample(1000)
+    first, second = rough.sample_at([0, 0.1, 0.5, 2])
+
+Both methods are exact. The time of ``sample_at()`` grows with the cube of
+the number of times, so prefer ``sample()`` for a long realization with equal
+steps.
 
 Heston model
 ------------

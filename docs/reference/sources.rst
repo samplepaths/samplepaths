@@ -33,3 +33,5 @@ Bibliographical Sources
 * Longstaff, Francis A., and Eduardo S. Schwartz. "Interest rate volatility and the term structure: A two-factor general equilibrium model." The Journal of Finance 47, no. 4 (1992): 1259-1282.
 * Hull, John, and Alan White. "Numerical procedures for implementing term structure models II: Two-factor models." The Journal of Derivatives 2, no. 2 (1994): 37-48.
 * Glasserman, Paul. Monte Carlo methods in financial engineering. Springer, 2004.
+* Lavancier, Frederic, Anne Philippe, and Donatas Surgailis. "Covariance function of vector self-similar processes." Statistics & Probability Letters 79, no. 23 (2009): 2415-2421.
+* Amblard, Pierre-Olivier, Jean-Francois Coeurjolly, Frederic Lavancier, and Anne Philippe. "Basic properties of the multivariate fractional Brownian motion." Seminaires et Congres 28 (2013): 65-87.

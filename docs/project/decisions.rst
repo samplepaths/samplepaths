@@ -84,6 +84,16 @@ The processes
    method to the equation, which for a Hurst parameter above 1/2 tends to a
    process whose logarithm is higher by a known term.
 
+**Correlated fractional Brownian motions share one Hurst parameter.**
+   With different ones the correlation has a limit below 1 which depends on
+   them (Amblard, Coeurjolly, Lavancier and Philippe, 2013). Below the limit
+   the process exists, but the circulant matrix of the Davies-Harte method
+   can still have negative eigenvalues near it: with a Hurst parameter of
+   0.99 beside a smaller one, the squared correlation was up to 9% too high
+   for the matrix. An exact method would need a second algorithm whose time
+   grows with the cube of the number of steps. With one Hurst parameter every
+   correlation matrix is allowed and the existing noise is reused.
+
 **The rough models are limited to a Hurst parameter of 1/2.**
    Above it the variance is smoother than that of the classical models, which
    is not what these models are for, and the scheme of the rough Heston model

@@ -14,6 +14,7 @@ from samplepaths import (
     ChineseRestaurantProcess,
     ColoredNoise,
     CorrelatedBrownianMotions,
+    CorrelatedFractionalBrownianMotions,
     DirichletProcess,
     EGARCHProcess,
     FractionalGaussianNoise,
@@ -112,6 +113,13 @@ def make_multivariate(output: Path) -> None:
         "correlated_brownian_motions",
         "Correlated Brownian motions (correlation=0.8)",
         CorrelatedBrownianMotions(correlation=0.8),
+        together=True,
+    )
+    plot_components(
+        output,
+        "correlated_fractional_brownian_motions",
+        "Correlated fractional Brownian motions (hurst=0.2, correlation=0.8)",
+        CorrelatedFractionalBrownianMotions(hurst=0.2, correlation=0.8),
         together=True,
     )
     plot_components(
