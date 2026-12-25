@@ -25,6 +25,7 @@ UNSUPPORTED = {
     "ChineseRestaurantProcess",
     "CompoundPoissonProcess",
     "DirichletProcess",
+    "DoubleHestonModel",
     "GammaProcess",
     "HawkesProcess",
     "HestonModel",
