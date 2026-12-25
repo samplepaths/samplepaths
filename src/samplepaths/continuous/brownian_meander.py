@@ -93,6 +93,8 @@ class BrownianMeander(BrownianBridge):
             random variable where :math:`E` is exponential and :math:`t` is
             :py:attr:`times` [-1].
         """
+        times = np.asarray(times, dtype=np.float64)
+
         if b is None:
             b = np.sqrt(2 * times[-1] * self.rng.exponential())
         else:
@@ -101,6 +103,9 @@ class BrownianMeander(BrownianBridge):
         bridge_1 = self._sample_brownian_bridge_at(times)
         bridge_2 = self._sample_brownian_bridge_at(times)
         bridge_3 = self._sample_brownian_bridge_at(times)
+
+        if times[-1] == 0:
+            return np.zeros(len(times))
 
         ret = np.sqrt((b * times / times[-1] + bridge_1) ** 2 + bridge_2**2 + bridge_3**2)
 

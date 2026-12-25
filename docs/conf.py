@@ -71,8 +71,9 @@ nitpick_ignore = [
     ("py:class", "numpy._typing.ArrayLike"),
     ("py:class", "numpy.typing.ArrayLike"),
     ("py:class", "ArrayLike"),
-    # Internal base class of the processes built on Brownian motion.
+    # Internal base classes.
     ("py:class", "samplepaths.continuous.brownian_base.BrownianBase"),
+    ("py:class", "samplepaths.continuous.levy_process.LevyProcess"),
 ]
 
 autodoc_member_order = "bysource"
@@ -128,8 +129,18 @@ def _shorten_array_types(app, domain, objtype, contentnode):  # type: ignore[no-
             node.parent.replace(node, nodes.Text(text))
 
 
+def _show_documented_bases(app, name, obj, options, bases):  # type: ignore[no-untyped-def]
+    """Replace the base classes of private modules by their own bases."""
+    bases[:] = [
+        shown
+        for base in bases
+        for shown in (base.__bases__ if "._" in getattr(base, "__module__", "") else (base,))
+    ]
+
+
 def setup(app):  # type: ignore[no-untyped-def]
     """Register the hooks of this configuration."""
+    app.connect("autodoc-process-bases", _show_documented_bases)
     # Run after autodoc has merged the type hints into the description.
     app.connect("object-description-transform", _shorten_array_types, priority=900)
 

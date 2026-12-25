@@ -33,3 +33,16 @@ Bibliographical Sources
 * Longstaff, Francis A., and Eduardo S. Schwartz. "Interest rate volatility and the term structure: A two-factor general equilibrium model." The Journal of Finance 47, no. 4 (1992): 1259-1282.
 * Hull, John, and Alan White. "Numerical procedures for implementing term structure models II: Two-factor models." The Journal of Derivatives 2, no. 2 (1994): 37-48.
 * Glasserman, Paul. Monte Carlo methods in financial engineering. Springer, 2004.
+* Baeumer, Boris, and Mark M. Meerschaert. "Tempered stable Lévy motion and transient super-diffusion." Journal of Computational and Applied Mathematics 233, no. 10 (2010): 2438-2448.
+* Carr, Peter, Hélyette Geman, Dilip B. Madan, and Marc Yor. "The fine structure of asset returns: An empirical investigation." The Journal of Business 75, no. 2 (2002): 305-332.
+* Chambers, John M., Colin L. Mallows, and B. W. Stuck. "A method for simulating stable random variables." Journal of the American Statistical Association 71, no. 354 (1976): 340-344.
+* Kanter, Marek. "Stable densities under change of scale and total variation inequalities." The Annals of Probability 3, no. 4 (1975): 697-707.
+* Küchler, Uwe, and Stefan Tappe. "Bilateral gamma distributions and processes in financial mathematics." Stochastic Processes and their Applications 118, no. 2 (2008): 261-283.
+* Lavancier, Frederic, Anne Philippe, and Donatas Surgailis. "Covariance function of vector self-similar processes." Statistics & Probability Letters 79, no. 23 (2009): 2415-2421.
+* Amblard, Pierre-Olivier, Jean-Francois Coeurjolly, Frederic Lavancier, and Anne Philippe. "Basic properties of the multivariate fractional Brownian motion." Seminaires et Congres 28 (2013): 65-87.
+* Broadie, Mark, and Özgür Kaya. "Exact simulation of stochastic volatility and other affine jump diffusion processes." Operations Research 54, no. 2 (2006): 217-231.
+* Glasserman, Paul, and Kyoung-Kuk Kim. "Gamma expansion of the Heston stochastic volatility model." Finance and Stochastics 15, no. 2 (2011): 267-296.
+* Pitman, Jim, and Marc Yor. "A decomposition of Bessel bridges." Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete 59, no. 4 (1982): 425-457.
+* Christoffersen, Peter, Steven Heston, and Kris Jacobs. "The shape and term structure of the index option smirk: Why multifactor stochastic volatility models work so well." Management Science 55, no. 12 (2009): 1914-1932.
+* Bergomi, Lorenzo. "Smile dynamics II." Risk (2005): 67-73.
+* Bergomi, Lorenzo. Stochastic volatility modeling. CRC Press, 2016.

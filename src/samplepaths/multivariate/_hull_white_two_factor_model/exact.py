@@ -86,6 +86,9 @@ def sample_exact_values(
     :returns: an array of shape ``(2, steps + 1)``, which starts with the
         initial rate and a factor of zero
     """
+    if len(steps) == 0:
+        return np.array([[initial], [0.0]])
+
     rates, shared, factors = step_covariances(model, steps)
     factor_scales = np.sqrt(factors)
     # The part of the noise of the rate which follows that of the factor.

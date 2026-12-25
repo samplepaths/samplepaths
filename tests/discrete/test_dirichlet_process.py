@@ -94,3 +94,20 @@ def test_dirichlet_process_sample_values(
 
     samples = instance.sample(n=n)
     np.testing.assert_allclose(samples, expected, rtol=1e-6)
+
+
+def test_dirichlet_process_default_base_uses_the_current_generator() -> None:
+    instance = ProcessType(rng=np.random.default_rng(1))
+    instance.rng = np.random.default_rng(2)
+
+    expected = ProcessType(rng=np.random.default_rng(2)).sample(20)
+    np.testing.assert_array_equal(instance.sample(20), expected)
+
+
+@pytest.mark.parametrize("n, error_type", [(0, ValueError), (-3, ValueError), (1.5, TypeError)])
+def test_dirichlet_process_invalid_number_of_steps(n: Any, error_type: type) -> None:
+    instance = ProcessType()
+    with pytest.raises(error_type):
+        instance.sample(n)
+    with pytest.raises(error_type):
+        instance.sample_paths(n, 2)

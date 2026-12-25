@@ -6,7 +6,8 @@ Speed Against a Rust Core
 has 14 cores, for the processes which both packages provide with the same
 parameters. The times are in milliseconds, and the last column is the time
 of ``samplepaths`` divided by the time of ``stochastic-rs``: a value below 1
-means ``samplepaths`` is faster. Reproduce them with:
+means ``samplepaths`` is faster. For a summary which assumes no knowledge of
+either package, see :doc:`article`. Reproduce the times with:
 
 .. code-block:: bash
 

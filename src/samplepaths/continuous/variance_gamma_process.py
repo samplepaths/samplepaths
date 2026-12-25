@@ -7,6 +7,7 @@ from numpy.random import Generator
 from .._compat import override
 from ..noise import GaussianNoise
 from ..utils.validation import (
+    check_increments,
     check_numeric,
     check_positive_integer,
     check_positive_number,
@@ -120,6 +121,7 @@ class VarianceGammaProcess(GaussianNoise):
         times: npt.NDArray[np.float64],
     ) -> npt.NDArray[np.float64]:
         """Generate a realization of a variance gamma process."""
+        check_increments(times=times)
         if times[0] != 0:
             zero = False
             times = np.array([0] + list(times))

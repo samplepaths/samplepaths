@@ -152,20 +152,14 @@ class DiffusionProcess(GaussianNoise):
         check_numeric(value=initial, name="Initial")
 
         delta_t = 1.0 * self.t / n
-        # Plain Python floats make the loop several times faster than NumPy
-        # scalars, with the same arithmetic.
-        gns: list[float] = self._sample_gaussian_noise(n).tolist()
+        noise = self._sample_gaussian_noise(n)
 
-        return np.array(self._euler_maruyama(gns, float(initial), delta_t))
+        return advance_one(noise, float(initial), delta_t, *self._parameters())
 
     def _parameters(self) -> tuple[Values, Functions]:
         """Return the parameters as numbers, where they are, and as functions."""
         values = (self.__speed_value, self.__mean_value, self.__vol_value, self.__volexp_value)
         return values, (self.__speed, self.__mean, self.__vol, self.__volexp)
-
-    def _euler_maruyama(self, gns: list[float], x: float, delta_t: float) -> list[float]:
-        """Apply the Euler-Maruyama method to one realization of the noise."""
-        return advance_one(gns, x, delta_t, *self._parameters())
 
     @override
     def _useful_workers(self, n: int, paths: int) -> int:
@@ -178,6 +172,7 @@ class DiffusionProcess(GaussianNoise):
 
     def _sample_paths_from(self, n: int, paths: int, initial: float) -> npt.NDArray[np.float64]:
         """Generate several realizations of a diffusion process."""
+        check_positive_integer(n=n, name="Number of increments")
         check_numeric(value=initial, name="Initial")
 
         delta_t = 1.0 * self.t / n
@@ -185,8 +180,9 @@ class DiffusionProcess(GaussianNoise):
 
         if paths < _VECTORIZE_FROM_PATHS:
             # Few realizations: step through each of them in turn.
+            parameters = self._parameters()
             return np.array(
-                [self._euler_maruyama(gns, float(initial), delta_t) for gns in noise.tolist()]
+                [advance_one(row, float(initial), delta_t, *parameters) for row in noise]
             )
 
         return advance_together(noise, float(initial), delta_t, *self._parameters())

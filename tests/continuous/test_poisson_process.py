@@ -18,6 +18,10 @@ from samplepaths.continuous import PoissonProcess as ProcessType
             ValueError,
         ),
         (
+            0,
+            ValueError,
+        ),
+        (
             -0.0001,
             ValueError,
         ),

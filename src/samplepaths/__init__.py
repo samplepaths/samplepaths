@@ -4,11 +4,13 @@ from importlib.metadata import version
 
 from .continuous import (
     BesselProcess,
+    BilateralGammaProcess,
     BrownianBridge,
     BrownianExcursion,
     BrownianMeander,
     BrownianMotion,
     CauchyProcess,
+    CGMYProcess,
     CompoundPoissonProcess,
     FractionalBrownianMotion,
     FractionalGeometricBrownianMotion,
@@ -23,6 +25,7 @@ from .continuous import (
     NormalInverseGaussianProcess,
     PoissonProcess,
     SquaredBesselProcess,
+    TemperedStableSubordinator,
     VarianceGammaProcess,
     WienerProcess,
 )
@@ -55,11 +58,14 @@ from .discrete import (
 from .multivariate import (
     BatesModel,
     CorrelatedBrownianMotions,
+    CorrelatedFractionalBrownianMotions,
+    DoubleHestonModel,
     HestonModel,
     HullWhiteTwoFactorModel,
     RoughBergomiModel,
     RoughHestonModel,
     SABRModel,
+    TwoFactorBergomiModel,
     TwoFactorCoxIngersollRossModel,
 )
 from .noise import (
@@ -108,6 +114,9 @@ __all__ = [
     "MixedPoissonProcess",
     "MultifractionalBrownianMotion",
     "NormalInverseGaussianProcess",
+    "BilateralGammaProcess",
+    "CGMYProcess",
+    "TemperedStableSubordinator",
     "PoissonProcess",
     "SquaredBesselProcess",
     "VarianceGammaProcess",
@@ -139,11 +148,14 @@ __all__ = [
     # multivariate
     "BatesModel",
     "CorrelatedBrownianMotions",
+    "CorrelatedFractionalBrownianMotions",
+    "DoubleHestonModel",
     "HestonModel",
     "HullWhiteTwoFactorModel",
     "RoughBergomiModel",
     "RoughHestonModel",
     "SABRModel",
+    "TwoFactorBergomiModel",
     "TwoFactorCoxIngersollRossModel",
     # noise
     "BlueNoise",

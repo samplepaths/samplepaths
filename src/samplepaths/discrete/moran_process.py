@@ -84,8 +84,8 @@ class MoranProcess(BaseSequenceProcess):
     ) -> npt.NDArray[np.int64]:
         """Generate a realization of the Moran process.
 
-        Generate a Moran process until absorption occurs (state 0 or n) or
-        length of process reaches length :math:`maximum`.
+        Generate a Moran process until absorption occurs (state 0 or the
+        maximum) or the process reaches the length ``n``.
         """
         if not is_integer(start):
             raise TypeError("Initial state must be a positive integer.")
@@ -147,5 +147,9 @@ class MoranProcess(BaseSequenceProcess):
         return realizations
 
     @override
-    def sample_paths(self, n: int, paths: int, workers: int = 1) -> npt.NDArray[np.int64]:
-        return np.asarray(super().sample_paths(n, paths, workers), dtype=np.int64)
+    def sample_paths(
+        self, n: int, paths: int, workers: int = 1, *, antithetic: bool = False
+    ) -> npt.NDArray[np.int64]:
+        return np.asarray(
+            super().sample_paths(n, paths, workers, antithetic=antithetic), dtype=np.int64
+        )

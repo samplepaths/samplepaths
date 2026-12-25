@@ -124,6 +124,35 @@ def test_colored_noise_scales_with_the_interval(beta: float, t: float) -> None:
     np.testing.assert_allclose(colored.mean(axis=1), 0.0, atol=1e-12)
 
 
+@pytest.mark.parametrize("n", [2, 3, 4, 5, 16, 257])
+@pytest.mark.parametrize("beta", [-2, 0, 1.5])
+def test_colored_noise_variance_with_few_increments(beta: float, n: int) -> None:
+    instance = ColoredNoise(beta=beta, t=2.0, rng=np.random.default_rng(3))
+
+    np.testing.assert_allclose(instance.sample(n).var(), 2.0 / n)
+    np.testing.assert_allclose(instance.sample_paths(n, 5).var(axis=1), 2.0 / n)
+
+
+@pytest.mark.parametrize("n", [63, 64])
+@pytest.mark.parametrize("beta", [-2, -1, 0, 1, 2])
+def test_colored_noise_spectrum(beta: float, n: int) -> None:
+    instance = ColoredNoise(beta=beta, rng=np.random.default_rng(3))
+    frequencies = np.arange(1, n // 2 + 1)
+
+    paths = instance.sample_paths(n, 40_000)
+    single = np.array([instance.sample(n) for _ in range(4000)])
+    for samples, tolerance in ((paths, 0.05), (single, 0.12)):
+        power = np.mean(np.abs(np.fft.rfft(samples, axis=1)[:, 1:]) ** 2, axis=0)
+        slope = np.polyfit(np.log(frequencies[8:]), np.log(power[8:]), 1)[0]
+        # Scaling each realization to the same variance flattens the spectrum
+        # a little when there are as few frequencies as here.
+        np.testing.assert_allclose(slope, -beta, atol=0.1)
+
+        # The highest frequency follows the same law as the ones below it.
+        ratio = power * frequencies.astype(float) ** beta
+        np.testing.assert_allclose(ratio[-1] / ratio[-6:-1].mean(), 1.0, atol=tolerance)
+
+
 def test_colored_noise_sample_and_sample_paths_scale_alike() -> None:
     single = ColoredNoise(beta=1, t=4.0, rng=np.random.default_rng(3)).sample(512)
     unit = ColoredNoise(beta=1, t=1.0, rng=np.random.default_rng(3)).sample(512)

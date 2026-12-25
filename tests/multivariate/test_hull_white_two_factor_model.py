@@ -246,3 +246,10 @@ def test_correlation_of_the_two_noises() -> None:
         measured = np.corrcoef(paths[:, 0, 1], paths[:, 1, 1])[0, 1]
 
         np.testing.assert_allclose(measured, correlation, atol=0.01)
+
+
+def test_sample_at_time_zero_only() -> None:
+    instance = ProcessType(**KWARGS)
+
+    np.testing.assert_array_equal(instance.sample_at([0.0]), [[0.0], [0.0]])
+    np.testing.assert_array_equal(instance.sample_at_with_initial([0.0], 0.3), [[0.3], [0.0]])

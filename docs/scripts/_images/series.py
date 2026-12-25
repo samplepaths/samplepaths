@@ -14,7 +14,9 @@ from samplepaths import (
     ChineseRestaurantProcess,
     ColoredNoise,
     CorrelatedBrownianMotions,
+    CorrelatedFractionalBrownianMotions,
     DirichletProcess,
+    DoubleHestonModel,
     EGARCHProcess,
     FractionalGaussianNoise,
     GARCHProcess,
@@ -30,6 +32,7 @@ from samplepaths import (
     SABRModel,
     SARIMAProcess,
     TGARCHProcess,
+    TwoFactorBergomiModel,
     TwoFactorCoxIngersollRossModel,
 )
 
@@ -116,6 +119,13 @@ def make_multivariate(output: Path) -> None:
     )
     plot_components(
         output,
+        "correlated_fractional_brownian_motions",
+        "Correlated fractional Brownian motions (hurst=0.2, correlation=0.8)",
+        CorrelatedFractionalBrownianMotions(hurst=0.2, correlation=0.8),
+        together=True,
+    )
+    plot_components(
+        output,
         "heston_model",
         "Heston model",
         HestonModel(drift=0.05, speed=3.0, mean=0.04, vol=0.5, correlation=-0.7),
@@ -127,6 +137,12 @@ def make_multivariate(output: Path) -> None:
         BatesModel(
             drift=0.05, speed=3.0, mean=0.04, vol=0.5, correlation=-0.7, rate=4.0, jump_mean=-0.08
         ),
+    )
+    plot_components(
+        output,
+        "double_heston_model",
+        "Double Heston model",
+        DoubleHestonModel(speed=(8.0, 0.5), vol=(0.5, 0.12), t=3),
     )
     plot_components(
         output,
@@ -142,6 +158,12 @@ def make_multivariate(output: Path) -> None:
         "Two-factor Cox-Ingersoll-Ross model",
         TwoFactorCoxIngersollRossModel(t=5),
         together=True,
+    )
+    plot_components(
+        output,
+        "two_factor_bergomi_model",
+        "Two-factor Bergomi model",
+        TwoFactorBergomiModel(t=3),
     )
     plot_components(
         output,

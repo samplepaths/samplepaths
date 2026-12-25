@@ -8,7 +8,7 @@ from numpy.random import Generator
 
 from .._compat import override
 from ..base import BaseSequenceProcess
-from ..utils.validation import check_positive_number
+from ..utils.validation import check_positive_integer, check_positive_number
 
 
 class DirichletProcess(BaseSequenceProcess):
@@ -43,9 +43,6 @@ class DirichletProcess(BaseSequenceProcess):
     ) -> None:
         super().__init__(rng=rng)
 
-        if base is None:
-            base = self.rng.uniform
-
         self.base = base
         self.alpha = alpha
 
@@ -57,12 +54,16 @@ class DirichletProcess(BaseSequenceProcess):
 
     @property
     def base(self) -> Callable[[], float]:
-        """The base distribution callable for sampling new step values."""
-        return self.__base
+        """The base distribution callable for sampling new step values.
+
+        The default, which ``None`` restores, draws from Uniform(0, 1) with
+        the current generator of the process.
+        """
+        return self.rng.uniform if self.__base is None else self.__base
 
     @base.setter
-    def base(self, value: Callable[[], float]) -> None:
-        if not callable(value):
+    def base(self, value: Callable[[], float] | None) -> None:
+        if value is not None and not callable(value):
             raise TypeError("base must be callable")
 
         self.__base = value
@@ -83,6 +84,8 @@ class DirichletProcess(BaseSequenceProcess):
 
         :param n: the number of steps of the Dirichlet process to generate.
         """
+        check_positive_integer(n=n, name="Number of steps")
+
         alpha = self.alpha
         base = self.base
         uniform = self.rng.uniform

@@ -12,18 +12,46 @@ Sampling
   Their column in :doc:`/guide/performance/timings` is empty, although all
   of them support it since it was measured. Measure the whole table again on
   an idle machine, so that its numbers stay comparable.
-* **Measure the rough volatility models** on the same occasion. They are
-  missing from :doc:`/guide/performance/timings`.
-* **Quasi-random and antithetic sampling.** For Monte Carlo estimates,
-  reducing the variance gives more accuracy per realization than more speed.
-  It needs a decision on the interface first: an argument of
-  ``sample_paths()``, or a generator which the process accepts.
-* **Exact methods for more processes.** The Heston price could use the exact
-  scheme of Broadie and Kaya where accuracy matters more than time.
-* **Faster single realizations of the general diffusion process.** One
-  realization of a Cox-Ingersoll-Ross or a CEV process is 5 to 14 times
-  slower than compiled code. Its loop already uses Python floats; the
-  remaining cost is the parameters which may be functions of time.
+* **Measure the processes added since version 0.8** on the same occasion, the
+  rough volatility models included. They are missing from :doc:`/guide/performance/timings`.
+* **Measure single realizations of the diffusion processes** as well, for the
+  same table and for :doc:`comparison/speed`. Those with a fractional
+  exponent, such as the Cox-Ingersoll-Ross process, became faster after both
+  were measured.
+* **Antithetic sampling with a chosen initial value.**
+  ``sample_paths_with_initial()`` does not take ``antithetic`` yet.
+* **Quasi-random sampling.** Each process would have to say which random
+  numbers belong to a realization; see :doc:`decisions`.
+
+Known defects
+-------------
+
+* **An initial value outside the domain is moved into it** without an error
+  by the bounded diffusions, such as the Kimura and the Gompertz process.
+* **The drift of the constant elasticity of variance process** cannot be a
+  function of time, although its other parameters can.
+* **The representations are not always useful.** The diffusion processes show
+  the address of a function, and the named colored noises the name of their
+  base class.
+
+* **The Brownian excursion of** ``sample()`` **is too low with few steps**, by
+  about 8% halfway with 100 of them. ``sample_at()`` is exact; a
+  ``sample_exact()`` could use the same method.
+* **A negative volatility is accepted** by the diffusion processes, although
+  not by the Brownian motions.
+* **The discrete processes accept positional parameters**, against the rule
+  that they are keyword-only.
+* **The scale of the Cauchy process** is :math:`t / \sqrt{2}` instead of
+  :math:`t`. Its documentation should say so.
+
+Tests
+-----
+
+* **Compare more processes with theory.** The tests of about 20 classes, such
+  as the gamma, the Poisson and the Cauchy process, the Markov chain and the
+  random walk, check only shapes and seeded values, which would not show a
+  wrong mean or variance. This is how the errors of the inverse Gaussian
+  process remained unnoticed.
 
 Models
 ------
@@ -31,8 +59,7 @@ Models
 Models which ``stochastic-rs`` has and ``samplepaths`` does not, to add when
 someone asks for them:
 
-* further jump and Lévy processes: CGMY, tempered stable, bilateral gamma
-* multi-factor volatility models, and correlated fractional processes
+* further jump processes and further volatility models
 
 Not planned: term-structure models (HJM, LMM), option pricing, calibration
 and statistical tests. See :doc:`decisions`.
@@ -43,6 +70,5 @@ Project
 * **Enable the version updates of Dependabot.** They are off, as in every
   fork, so ``dependabot.yml`` does nothing. They are enabled in the settings
   of the repository.
-* **A write-up of the comparison with stochastic-rs**, for readers who do
-  not know the package: pure Python, level with compiled code on large
-  batches, and checked against it.
+* **Pin the actions of the workflows to commits** instead of tags, above all
+  in the one which publishes to PyPI. Dependabot can then update them.

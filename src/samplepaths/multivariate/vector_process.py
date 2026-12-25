@@ -1,11 +1,14 @@
 """Base class of the processes with several components."""
 
+from collections.abc import Sequence
+from typing import cast
+
 import numpy as np
 import numpy.typing as npt
 
 from .._compat import override
 from ..base import BaseTimeProcess
-from ..utils.validation import check_numeric, check_positive_integer
+from ..utils.validation import check_numeric, check_positive_integer, is_number
 
 
 class VectorProcess(BaseTimeProcess):
@@ -49,6 +52,43 @@ class VectorProcess(BaseTimeProcess):
         if not -1 <= value <= 1:
             raise ValueError(f"Correlation must be between -1 and 1; got {value}.")
         return float(value)
+
+    @classmethod
+    def _factor_correlation(
+        cls, value: float | Sequence[Sequence[float]] | npt.NDArray[np.float64]
+    ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
+        """Check a correlation matrix and factor it.
+
+        :param value: the correlation of two components, or a matrix
+        :returns: the matrix, and a factor whose product with its transpose
+            is the matrix
+        """
+        if is_number(value):
+            rho = cls._check_correlation(cast(float, value))
+            matrix = np.array([[1.0, rho], [rho, 1.0]])
+        else:
+            try:
+                matrix = np.array(value, dtype=np.float64)
+            except (TypeError, ValueError) as error:
+                raise TypeError(
+                    "Correlation must be a number or a square matrix of numbers."
+                ) from error
+            if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1] or len(matrix) == 0:
+                raise ValueError(
+                    f"Correlation matrix must be square; got the shape {matrix.shape}."
+                )
+            if not np.allclose(matrix, matrix.T) or not np.allclose(np.diag(matrix), 1.0):
+                raise ValueError("Correlation matrix must be symmetric with ones on the diagonal.")
+
+        # A factor F with F F' equal to the matrix turns independent motions
+        # into correlated ones. The eigenvalues give one even when the matrix
+        # is singular, as it is for perfectly correlated motions.
+        eigenvalues, eigenvectors = np.linalg.eigh(matrix)
+        if eigenvalues.min() < -1e-10:
+            raise ValueError("Correlation matrix must not have a negative eigenvalue.")
+        # A changed element would not be checked, nor change the factor.
+        matrix.setflags(write=False)
+        return matrix, eigenvectors * np.sqrt(np.clip(eigenvalues, 0.0, None))
 
     @staticmethod
     def _check_rough_hurst(value: float) -> float:
@@ -99,13 +139,16 @@ class VectorProcess(BaseTimeProcess):
         )
 
     @override
-    def sample_paths(self, n: int, paths: int, workers: int = 1) -> npt.NDArray[np.float64]:
+    def sample_paths(
+        self, n: int, paths: int, workers: int = 1, *, antithetic: bool = False
+    ) -> npt.NDArray[np.float64]:
         """Generate several independent realizations.
 
         :param n: the number of increments of each realization
         :param paths: the number of realizations
         :param workers: the number of threads to use
+        :param antithetic: whether to generate antithetic pairs
         :returns: a three-dimensional array of shape
             ``(paths, components, n + 1)``
         """
-        return super().sample_paths(n, paths, workers)
+        return super().sample_paths(n, paths, workers, antithetic=antithetic)

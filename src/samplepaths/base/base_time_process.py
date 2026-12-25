@@ -69,7 +69,7 @@ class BaseTimeProcess(BaseProcess):
 
     @property
     def times(self) -> npt.NDArray[np.float64]:
-        """Time values of the most recent realization.
+        """Time values of the most recent realization of ``sample()``.
 
         Holds ``n + 1`` equally spaced values on the interval :math:`[0,t]`.
 
@@ -125,8 +125,12 @@ class BaseTimeProcess(BaseProcess):
         )
 
     @override
-    def sample_paths(self, n: int, paths: int, workers: int = 1) -> npt.NDArray[np.float64]:
-        return np.asarray(super().sample_paths(n, paths, workers), dtype=np.float64)
+    def sample_paths(
+        self, n: int, paths: int, workers: int = 1, *, antithetic: bool = False
+    ) -> npt.NDArray[np.float64]:
+        return np.asarray(
+            super().sample_paths(n, paths, workers, antithetic=antithetic), dtype=np.float64
+        )
 
     @override
     def _sample_paths(self, n: int, paths: int) -> npt.NDArray[np.float64]:

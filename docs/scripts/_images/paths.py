@@ -5,11 +5,13 @@ from pathlib import Path
 
 from samplepaths import (
     BesselProcess,
+    BilateralGammaProcess,
     BrownianBridge,
     BrownianExcursion,
     BrownianMeander,
     BrownianMotion,
     CauchyProcess,
+    CGMYProcess,
     ConstantElasticityVarianceProcess,
     CoxIngersollRossProcess,
     ExtendedVasicekProcess,
@@ -28,6 +30,7 @@ from samplepaths import (
     OrnsteinUhlenbeckProcess,
     PoissonProcess,
     SquaredBesselProcess,
+    TemperedStableSubordinator,
     VarianceGammaProcess,
     VasicekProcess,
     WienerProcess,
@@ -89,6 +92,24 @@ def make_continuous(output: Path) -> None:
         "variance_gamma_process",
         "Variance Gamma process (drift=0, variance=1, scale=1)",
         VarianceGammaProcess(drift=0, variance=1, scale=1),
+    )
+    plot_paths(
+        output,
+        "bilateral_gamma_process",
+        "Bilateral gamma process",
+        BilateralGammaProcess(shape_up=20, rate_up=10, shape_down=10, rate_down=5),
+    )
+    plot_paths(
+        output,
+        "cgmy_process",
+        "CGMY process (stability=1.4)",
+        CGMYProcess(intensity=0.1, tempering_down=5, tempering_up=10, stability=1.4),
+    )
+    plot_paths(
+        output,
+        "tempered_stable_subordinator",
+        "Tempered stable subordinator (stability=0.6)",
+        TemperedStableSubordinator(intensity=1, tempering=2, stability=0.6),
     )
     plot_paths(output, "wiener_process", "Wiener process", WienerProcess())
 

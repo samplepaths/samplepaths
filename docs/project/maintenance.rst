@@ -47,7 +47,20 @@ fails a pull request which makes a method more than two times slower.
   floats and loop over it with local variables only: no method call and no
   attribute in the loop. This made one GARCH realization five times faster.
   Appending to a list is faster than writing into a list or an array created
-  with its final size.
+  with its final size, and a list comprehension which carries the state along,
+  ``[x := x + ... for gn in gns]``, is up to 10% faster than appending.
+* **A function call per step is expensive.** Writing ``x**volexp`` out for a
+  positive state, instead of calling a function which handles every state,
+  took a third off the time of one Cox-Ingersoll-Ross realization.
+  ``math.sqrt(x)`` is no substitute for ``x**0.5``: the last bit may differ.
+* **The Euler method of a linear equation is at its limit.** One Vasicek
+  realization gained about 10% only: what remains is the arithmetic. The
+  cumulative sum of ``_recurrence.py`` or a compiled filter rounds differently
+  and would change seeded results. Scaling the noise as an array first saves
+  little on 4096 steps, and silencing its overflow with ``np.errstate`` cost
+  half of the time of 16 steps.
+* **Lists to arrays.** ``np.fromiter(values, np.float64, len(values))`` takes
+  a third less time than ``np.array(values)`` for a list of floats.
 * **Do not build a list per step for constants.** Computing two constants
   for each of 4096 steps, when the steps are equal, cost a quarter of the
   time of an exact Cox-Ingersoll-Ross realization.

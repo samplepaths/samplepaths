@@ -61,6 +61,15 @@ Overview
    * - :py:class:`~samplepaths.continuous.NormalInverseGaussianProcess`
      - ``alpha``, ``beta``, ``delta``, ``mu``, ``t``
      - yes
+   * - :py:class:`~samplepaths.continuous.BilateralGammaProcess`
+     - ``shape_up``, ``rate_up``, ``shape_down``, ``rate_down``, ``t``
+     - yes
+   * - :py:class:`~samplepaths.continuous.CGMYProcess`
+     - ``intensity``, ``tempering_down``, ``tempering_up``, ``stability``, ``t``
+     - yes
+   * - :py:class:`~samplepaths.continuous.TemperedStableSubordinator`
+     - ``intensity``, ``tempering``, ``stability``, ``t``
+     - yes
    * - :py:class:`~samplepaths.continuous.CompoundPoissonProcess`
      - ``rate``, ``jumps``, ``t``
      - yes
@@ -127,7 +136,8 @@ Three processes are Brownian motions conditioned on their path:
 * :py:class:`~samplepaths.continuous.BrownianBridge` ends at the value ``b``
   at time ``t``
 * :py:class:`~samplepaths.continuous.BrownianExcursion` stays nonnegative
-  and returns to zero at time ``t``
+  and returns to zero at time ``t``; ``sample_at()`` is exact, while
+  ``sample()`` is too low, by less the larger ``n`` is
 * :py:class:`~samplepaths.continuous.BrownianMeander` stays nonnegative; its
   endpoint is random, or fixed with ``sample_with_endpoint()``
 
@@ -207,7 +217,9 @@ In a :py:class:`~samplepaths.continuous.MultifractionalBrownianMotion` the
 Hurst parameter is a function of time with values in ``(0, 1)``, so the
 roughness of the path changes over time. It is generated with the
 Riemann-Liouville method, which takes a number of operations proportional to
-the square of ``n``.
+the square of ``n``. With a constant Hurst parameter it is therefore the
+Riemann-Liouville process, not a fractional Brownian motion: the two differ
+unless the parameter is 1/2.
 
 .. code-block:: python
 

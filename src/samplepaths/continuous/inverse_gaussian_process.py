@@ -9,7 +9,7 @@ from numpy.random import Generator
 
 from .._compat import override
 from ..base import BaseTimeProcess
-from ..utils.validation import check_positive_integer, check_positive_number
+from ..utils.validation import check_increments, check_positive_integer, check_positive_number
 
 
 class InverseGaussianProcess(BaseTimeProcess):
@@ -60,12 +60,16 @@ class InverseGaussianProcess(BaseTimeProcess):
 
     def __str__(self) -> str:
         return (
-            f"Inverse Gaussian process with mean {self.mean.__name__} "
+            f"Inverse Gaussian process with mean {self._mean_name()} "
             f"and scale {self.scale} on interval [0, {self.t}]."
         )
 
     def __repr__(self) -> str:
-        return f"InverseGaussianProcess(mean={self.mean.__name__}, scale={self.scale}, t={self.t})"
+        return f"InverseGaussianProcess(mean={self._mean_name()}, scale={self.scale}, t={self.t})"
+
+    def _mean_name(self) -> str:
+        """Return the name of the mean function, or its representation without one."""
+        return str(getattr(self.mean, "__name__", repr(self.mean)))
 
     @property
     def mean(self) -> Callable[[float], float]:
@@ -122,6 +126,26 @@ class InverseGaussianProcess(BaseTimeProcess):
                     self.times[k + 1],
                 )
 
+    def _increments(
+        self,
+        ms: npt.NDArray[np.float64],
+        shape: tuple[int, ...],
+    ) -> npt.NDArray[np.float64]:
+        """Draw inverse Gaussian increments with the given means."""
+        ys = self.rng.normal(size=shape) ** 2
+
+        # The smaller root of Michael, Schucany and Haas. The difference in
+        # their formula loses all its digits when the shape is small compared
+        # with the mean; dividing by the larger root gives the same value and
+        # is always positive.
+        ratios = ys / (self.scale * ms)
+        xs = ms / (1 + ratios / 2 + np.sqrt(ratios * (4 + ratios)) / 2)
+
+        zs = self.rng.uniform(size=shape)
+
+        increments: npt.NDArray[np.float64] = np.where(zs <= ms / (ms + xs), xs, ms**2 / xs)
+        return increments
+
     def _sample_inverse_gaussian_process(
         self,
         n: int,
@@ -131,24 +155,9 @@ class InverseGaussianProcess(BaseTimeProcess):
         Generate an inverse Gaussian process realization with n increments.
         """
         self._update_mean_increments(n)
-
         assert self.__ms is not None
-        ls = self.scale * self.__ms**2
 
-        gn = self.rng.normal(size=n)
-        ys = gn**2
-
-        xs = (
-            self.__ms
-            + self.__ms**2 * ys / 2 / ls
-            - self.__ms / 2 / ys * np.sqrt(4 * self.__ms * ls * ys + self.__ms**2 * ys**2)
-        )
-
-        zs = self.rng.uniform(size=n)
-
-        ign = np.where(zs <= self.__ms / (self.__ms + xs), xs, self.__ms**2 / xs)
-
-        return np.concatenate(([0.0], np.cumsum(ign)))
+        return np.concatenate(([0.0], np.cumsum(self._increments(self.__ms, (n,)))))
 
     @override
     def sample(self, n: int) -> npt.NDArray[np.float64]:
@@ -159,28 +168,22 @@ class InverseGaussianProcess(BaseTimeProcess):
         times: npt.NDArray[np.float64],
     ) -> npt.NDArray[np.float64]:
         """Generate an inverse Gaussian process at specified times."""
-        n = len(times) - 1
-        if times[0] != 0:
-            times = np.concatenate(([0], times))
+        times = np.asarray(times, dtype=np.float64)
+        zero = times[0] == 0
+        if not zero:
+            times = np.insert(times, 0, 0.0)
+        check_increments(times=times)
 
+        n = len(times) - 1
         ms = np.zeros(n)
         for k in range(n):
             ms[k] = self._check_mean(times[k], times[k + 1])
 
-        ls = self.scale * ms**2
+        samples = np.cumsum(self._increments(ms, (n,)))
+        if zero:
+            samples = np.insert(samples, 0, 0.0)
 
-        gn = self.rng.normal(size=n)
-        ys = gn**2
-
-        xs = ms + ms**2 * ys / 2 / ls - ms / 2 / ys * np.sqrt(4 * ms * ls * ys + ms**2 * ys**2)
-
-        zs = self.rng.uniform(size=n)
-
-        ig = np.cumsum(np.where(zs <= ms / (ms + xs), xs, ms**2 / xs))
-        if times[0] == 0:
-            ig = np.insert(ig, 0, [0])
-
-        return ig
+        return samples
 
     @override
     def sample_at(
@@ -193,21 +196,10 @@ class InverseGaussianProcess(BaseTimeProcess):
     def _sample_paths(self, n: int, paths: int) -> npt.NDArray[np.float64]:
         check_positive_integer(n=paths, name="Number of paths")
         self._update_mean_increments(n)
+        assert self.__ms is not None
 
-        ms = self.__ms
-        assert ms is not None
-        ls = self.scale * ms**2
-
-        gn = self.rng.normal(size=(paths, n))
-        ys = gn**2
-
-        xs = ms + ms**2 * ys / 2 / ls - ms / 2 / ys * np.sqrt(4 * ms * ls * ys + ms**2 * ys**2)
-
-        zs = self.rng.uniform(size=(paths, n))
-
-        ign = np.where(zs <= ms / (ms + xs), xs, ms**2 / xs)
-
-        return np.concatenate((np.zeros((paths, 1)), np.cumsum(ign, axis=1)), axis=1)
+        increments = self._increments(self.__ms, (paths, n))
+        return np.concatenate((np.zeros((paths, 1)), np.cumsum(increments, axis=1)), axis=1)
 
     @override
     def _prepare_paths(self, n: int) -> None:

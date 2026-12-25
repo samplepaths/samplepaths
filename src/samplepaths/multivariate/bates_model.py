@@ -32,7 +32,8 @@ class BatesModel(HestonModel):
     the drift, so that the mean of the price grows at the rate :math:`\mu`.
 
     The variance and the price between jumps are generated as in
-    :py:class:`~samplepaths.multivariate.HestonModel`.
+    :py:class:`~samplepaths.multivariate.HestonModel`. The sum of the jumps
+    over a step is exact, so ``sample_exact()`` is exact here too.
 
     :param drift: the drift of the price, or :math:`\mu` above
     :param speed: the speed of reversion of the variance, or :math:`\kappa`

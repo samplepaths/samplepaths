@@ -82,3 +82,15 @@ def test_brownian_meander_sample_at_values(
     times = np.linspace(0, t, n + 1)
     samples_at = instance.sample_at(times=times)
     np.testing.assert_allclose(samples_at, expected, rtol=1e-6)
+
+
+@pytest.mark.parametrize("sequence", [list, tuple])
+def test_brownian_meander_sample_at_sequence(sequence: type) -> None:
+    times = np.array([0.1, 0.5, 2.0])
+
+    expected = ProcessType(rng=np.random.default_rng(1)).sample_at(times)
+    samples = ProcessType(rng=np.random.default_rng(1)).sample_at(sequence(times))
+    np.testing.assert_array_equal(samples, expected)
+
+    ending = ProcessType(rng=np.random.default_rng(1)).sample_at_with_endpoint(sequence(times), 1.5)
+    np.testing.assert_allclose(ending[-1], 1.5)

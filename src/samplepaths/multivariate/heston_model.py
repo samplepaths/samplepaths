@@ -2,21 +2,21 @@
 
 import numpy as np
 import numpy.typing as npt
-from numpy.random import Generator
 
 from .._compat import override
 from .._square_root import square_root_paths, square_root_values
 from .._times import steps_from_zero
-from ..utils.validation import check_nonnegative_number, check_numeric, check_positive_number
+from ..utils.validation import check_positive_number
 from ._heston_model.andersen import log_price_changes
-from .vector_process import VectorProcess
+from ._heston_model.exact import exact_steps
+from ._heston_model.heston_parameters import HestonParameters
 
 #: Number of realizations from which the variances of all realizations are
 #: drawn together at each step, instead of one realization after the other.
 _VECTORIZE_FROM_PATHS = 8
 
 
-class HestonModel(VectorProcess):
+class HestonModel(HestonParameters):
     r"""Heston model.
 
     .. image:: /_static/heston_model.png
@@ -40,7 +40,9 @@ class HestonModel(VectorProcess):
     chi-square distribution, so it never becomes negative and does not depend
     on the size of the step. The logarithm of the price uses the
     discretization of Andersen (2008), which approximates the integral of the
-    variance over a step by the mean of its two ends.
+    variance over a step by the mean of its two ends. ``sample_exact()`` and
+    ``sample_paths_exact()`` draw that integral too (Broadie and Kaya, 2006),
+    so their prices do not depend on the size of the step either.
 
     :param drift: the drift of the price, or :math:`\mu` above
     :param speed: the speed of reversion of the variance, or :math:`\kappa`
@@ -59,27 +61,6 @@ class HestonModel(VectorProcess):
 
     _paths_per_worker = 5000
 
-    def __init__(
-        self,
-        *,
-        drift: float = 0.0,
-        speed: float = 1.0,
-        mean: float = 0.04,
-        vol: float = 0.2,
-        correlation: float = -0.5,
-        initial_variance: float | None = None,
-        t: float = 1.0,
-        rng: Generator | None = None,
-    ) -> None:
-        super().__init__(t=t, rng=rng)
-
-        self.drift = drift
-        self.speed = speed
-        self.mean = mean
-        self.vol = vol
-        self.correlation = correlation
-        self.initial_variance = initial_variance
-
     def __str__(self) -> str:
         return (
             f"Heston model with drift={self.drift}, speed={self.speed}, mean={self.mean}, "
@@ -92,72 +73,6 @@ class HestonModel(VectorProcess):
             f"vol={self.vol}, correlation={self.correlation}, "
             f"initial_variance={self.initial_variance}, t={self.t})"
         )
-
-    @property
-    def drift(self) -> float:
-        r"""Drift of the price, or :math:`\mu`."""
-        return self.__drift
-
-    @drift.setter
-    def drift(self, value: float) -> None:
-        check_numeric(value=value, name="Drift")
-
-        self.__drift = float(value)
-
-    @property
-    def speed(self) -> float:
-        r"""Speed of reversion of the variance, or :math:`\kappa`."""
-        return self.__speed
-
-    @speed.setter
-    def speed(self, value: float) -> None:
-        check_positive_number(value=value, name="Speed")
-
-        self.__speed = float(value)
-
-    @property
-    def mean(self) -> float:
-        r"""Long-run variance, or :math:`\theta`."""
-        return self.__mean
-
-    @mean.setter
-    def mean(self, value: float) -> None:
-        check_positive_number(value=value, name="Mean")
-
-        self.__mean = float(value)
-
-    @property
-    def vol(self) -> float:
-        r"""Volatility of the variance, or :math:`\xi`."""
-        return self.__vol
-
-    @vol.setter
-    def vol(self, value: float) -> None:
-        check_positive_number(value=value, name="Volatility")
-
-        self.__vol = float(value)
-
-    @property
-    def correlation(self) -> float:
-        r"""Correlation of the two Wiener processes, or :math:`\rho`."""
-        return self.__correlation
-
-    @correlation.setter
-    def correlation(self, value: float) -> None:
-        self.__correlation = self._check_correlation(value)
-
-    @property
-    def initial_variance(self) -> float:
-        """Variance at time zero."""
-        return self.mean if self.__initial_variance is None else self.__initial_variance
-
-    @initial_variance.setter
-    def initial_variance(self, value: float | None) -> None:
-        if value is not None:
-            check_nonnegative_number(value=value, name="Initial variance")
-            value = float(value)
-
-        self.__initial_variance = value
 
     def _variances(self, n: int, paths: int) -> npt.NDArray[np.float64]:
         """Generate the variances, in an array of shape ``(n + 1, paths)``."""
@@ -194,6 +109,24 @@ class HestonModel(VectorProcess):
 
         variances = self._variances(n, paths)
         changes = log_price_changes(self, variances, self.t / n)
+        return self._realizations(variances, changes, initial)
+
+    def _sample_paths_exact(self, n: int, paths: int, initial: float) -> npt.NDArray[np.float64]:
+        """Generate several realizations from their exact distribution."""
+        check_positive_number(value=initial, name="Initial")
+        self._check_paths(n, paths)
+
+        variances, changes = exact_steps(self, n, paths)
+        return self._realizations(variances, changes, initial)
+
+    def _realizations(
+        self,
+        variances: npt.NDArray[np.float64],
+        changes: npt.NDArray[np.float64],
+        initial: float,
+    ) -> npt.NDArray[np.float64]:
+        """Add the jumps and put the price and the variance in one array."""
+        n, paths = changes.shape
         changes += self._jumps(n, paths, self.t / n)
 
         realizations = np.empty((paths, 2, n + 1))
@@ -235,6 +168,46 @@ class HestonModel(VectorProcess):
         return np.asarray(
             self._run_paths(
                 lambda process, count: process._sample_paths_from(n, count, initial),
+                n,
+                paths,
+                workers,
+            ),
+            dtype=np.float64,
+        )
+
+    def sample_exact(self, n: int, initial: float = 1.0) -> npt.NDArray[np.float64]:
+        """Generate a realization from its exact distribution.
+
+        Both the price and the variance have their true distribution at every
+        time, for any number of increments. ``sample()`` approximates the
+        price and is faster.
+
+        :param n: the number of increments to generate
+        :param initial: the price at time zero
+        :returns: the realization, with the price in the first row and the
+            variance in the second
+        """
+        realization: npt.NDArray[np.float64] = self._sample_paths_exact(n, 1, initial)[0]
+        return realization
+
+    def sample_paths_exact(
+        self,
+        n: int,
+        paths: int,
+        initial: float = 1.0,
+        workers: int = 1,
+    ) -> npt.NDArray[np.float64]:
+        """Generate several realizations from their exact distribution.
+
+        :param n: the number of increments of each realization
+        :param paths: the number of realizations
+        :param initial: the price at time zero
+        :param workers: the number of threads to use
+        :returns: a three-dimensional array of shape ``(paths, 2, n + 1)``
+        """
+        return np.asarray(
+            self._run_paths(
+                lambda process, count: process._sample_paths_exact(n, count, initial),
                 n,
                 paths,
                 workers,

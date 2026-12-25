@@ -2,8 +2,8 @@ Processes with Several Components
 =================================
 
 The :py:mod:`samplepaths.multivariate` module provides processes made of
-several quantities which evolve together: correlated Brownian motions, the
-models of a price or a rate together with its random volatility, and
+several quantities which evolve together: correlated Brownian motions and
+fractional Brownian motions, the models of a price or a rate together with its random volatility, and
 interest rate models with two factors.
 
 Overview
@@ -17,12 +17,18 @@ Overview
      - Components
    * - :py:class:`~samplepaths.multivariate.CorrelatedBrownianMotions`
      - any number of Brownian motions
+   * - :py:class:`~samplepaths.multivariate.CorrelatedFractionalBrownianMotions`
+     - any number of fractional Brownian motions with one Hurst parameter
    * - :py:class:`~samplepaths.multivariate.HestonModel`
      - a price and its variance
    * - :py:class:`~samplepaths.multivariate.BatesModel`
      - a price with jumps and its variance
+   * - :py:class:`~samplepaths.multivariate.DoubleHestonModel`
+     - a price and the two variances which add up to its own
    * - :py:class:`~samplepaths.multivariate.SABRModel`
      - a forward and its volatility
+   * - :py:class:`~samplepaths.multivariate.TwoFactorBergomiModel`
+     - a price and its lognormal variance with two factors
    * - :py:class:`~samplepaths.multivariate.RoughBergomiModel`
      - a price and its rough, lognormal variance
    * - :py:class:`~samplepaths.multivariate.RoughHestonModel`
@@ -36,8 +42,7 @@ The shape of a realization
 --------------------------
 
 A realization is a two-dimensional array with one component per row. The
-attribute ``components`` names the rows, and ``times`` holds the time values
-they share.
+attribute ``components`` names the rows, and ``times`` holds their times.
 
 .. code-block:: python
 
@@ -58,39 +63,18 @@ result has the shape ``(paths, components, n + 1)``.
     prices = paths[:, 0]  # shape (10000, 253)
     variances = paths[:, 1]
 
-Correlated Brownian motions
----------------------------
+Correlated motions
+------------------
 
-.. image:: /_static/correlated_brownian_motions.png
-    :scale: 50%
+:py:class:`~samplepaths.multivariate.CorrelatedBrownianMotions` and
+:py:class:`~samplepaths.multivariate.CorrelatedFractionalBrownianMotions` are
+any number of motions with a given correlation, the building block of models
+with several sources of randomness. See :doc:`multivariate/correlated`.
 
-:py:class:`~samplepaths.multivariate.CorrelatedBrownianMotions` are standard
-Brownian motions whose increments over the same time step are correlated.
-Give one number for two motions, or a correlation matrix for more.
+.. toctree::
+    :hidden:
 
-.. code-block:: python
-
-    from samplepaths import CorrelatedBrownianMotions
-
-    two = CorrelatedBrownianMotions(correlation=0.8)
-    first, second = two.sample(1000)
-
-    three = CorrelatedBrownianMotions(
-        correlation=[[1.0, 0.5, 0.2], [0.5, 1.0, -0.3], [0.2, -0.3, 1.0]], t=2
-    )
-    motions = three.sample(1000)  # shape (3, 1001)
-
-They are the building block of models with several sources of randomness.
-Correlated geometric Brownian motions, for a basket of assets, are their
-exponentials:
-
-.. code-block:: python
-
-    import numpy as np
-
-    motions = two.sample_paths(252, paths=10_000)
-    volatility = np.array([[0.2], [0.3]])
-    prices = 100 * np.exp(-volatility**2 / 2 * two.times + volatility * motions)
+    multivariate/correlated
 
 Heston model
 ------------
@@ -135,9 +119,8 @@ price follows a Cox-Ingersoll-Ross process:
 The variance is drawn from its exact distribution at each step, so it is
 never negative and does not depend on the number of steps. The price uses
 the discretization of Andersen, whose error is small even for a few steps
-per year. ``sample_with_initial(n, initial)`` and
-``sample_paths_with_initial(n, paths, initial)`` choose the initial price,
-which is 1 otherwise.
+per year; :doc:`sample_exact() <exact>` has none. ``sample_with_initial()``
+and ``sample_paths_with_initial()`` choose the initial price, otherwise 1.
 
 .. code-block:: python
 
@@ -199,17 +182,20 @@ become negative, to 1, a lognormal model. ``volvol`` is :math:`\nu`,
 The volatility is exact. For ``beta`` strictly between 0 and 1 the forward
 uses the Euler method, and a forward which reaches zero stays there.
 
-Rough volatility
-----------------
+Several factors and rough volatility
+------------------------------------
 
-A :py:class:`~samplepaths.multivariate.RoughBergomiModel` and a
-:py:class:`~samplepaths.multivariate.RoughHestonModel` have a variance which
-is rougher than a Brownian motion, as that of market prices is. See
-:doc:`multivariate/rough`.
+A :py:class:`~samplepaths.multivariate.DoubleHestonModel` and a
+:py:class:`~samplepaths.multivariate.TwoFactorBergomiModel` have a variance
+with a fast and a slow factor; see :doc:`multivariate/multifactor`. In a
+:py:class:`~samplepaths.multivariate.RoughBergomiModel` and a
+:py:class:`~samplepaths.multivariate.RoughHestonModel` it is rougher than a
+Brownian motion, as that of market prices is; see :doc:`multivariate/rough`.
 
 .. toctree::
     :hidden:
 
+    multivariate/multifactor
     multivariate/rough
 
 Interest rate models with two factors

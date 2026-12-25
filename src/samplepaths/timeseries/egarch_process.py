@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from types import SimpleNamespace
 from typing import Any
 
+import numpy as np
 from numpy.random import Generator
 
 from .._compat import override
@@ -38,7 +39,10 @@ class EGARCHProcess(ConditionalVarianceProcess):
     the :math:`\gamma_i` the effect of its sign: a negative
     :math:`\gamma_i` makes negative values raise the variance more. The
     long-run level of :math:`\ln \sigma_t^2` is
-    :math:`\omega / (1 - \sum \beta_j)`.
+    :math:`\omega / (1 - \sum \beta_j)`. The variance settles around it when
+    the roots of :math:`1 - \beta_1 z - \dots - \beta_q z^q` lie outside the
+    unit circle, which for a single coefficient means
+    :math:`|\beta_1| < 1`.
 
     :param omega: the constant term of the logarithm of the variance, or
         :math:`\omega` above
@@ -48,8 +52,8 @@ class EGARCHProcess(ConditionalVarianceProcess):
         signs of the previous values, or a single number; as many as
         ``alpha``
     :param beta: the coefficients :math:`\beta_1, \dots, \beta_q` of the
-        previous logarithms of the variance, or a single number, with a sum
-        below 1 in absolute value
+        previous logarithms of the variance, or a single number, which meet
+        the condition above
     :param rng: a custom random number generator
     """
 
@@ -118,10 +122,13 @@ class EGARCHProcess(ConditionalVarianceProcess):
                 "Alpha and gamma must hold the same number of coefficients; "
                 f"got {len(self.alpha)} and {len(self.gamma)}."
             )
-        if abs(sum(self.beta)) >= 1:
+        # The sum is checked as well, because a root of exactly 1 can be
+        # computed as slightly less.
+        roots = np.roots([1.0, *(-coefficient for coefficient in self.beta)])
+        if sum(self.beta) >= 1 or np.any(np.abs(roots) >= 1):
             raise ValueError(
-                "The coefficients of beta must add up to less than 1 in absolute value "
-                f"for the variance to settle; got {self.beta}."
+                "The roots of z^q - beta_1 z^(q-1) - ... - beta_q must be less than 1 in "
+                f"absolute value for the variance to settle; got beta={self.beta}."
             )
 
     @property

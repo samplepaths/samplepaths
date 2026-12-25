@@ -193,6 +193,19 @@ Three things to know:
 Functions passed as parameters, such as a time-dependent mean, are called from
 several threads and must not depend on shared state.
 
+Reducing the error
+------------------
+
+``sample_paths(n, paths, antithetic=True)`` returns pairs of opposite
+realizations, which give many estimates a smaller error for the same number
+of realizations. :doc:`paths/antithetic` shows how to use them, what they
+gain and which processes support them.
+
+.. toctree::
+   :hidden:
+
+   paths/antithetic
+
 Starting from an initial value
 ------------------------------
 

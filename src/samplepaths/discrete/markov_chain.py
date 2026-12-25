@@ -61,8 +61,6 @@ class MarkovChain(BaseSequenceProcess):
 
         self.initial = initial
 
-        self.__num_states = len(self.__initial)
-
     def __str__(self) -> str:
         return (
             f"Markov chain with transition matrix = {self.transition} "
@@ -72,9 +70,21 @@ class MarkovChain(BaseSequenceProcess):
     def __repr__(self) -> str:
         return f"MarkovChain(transition={self.transition}, initial={self.initial})"
 
+    def _check_length(self, initial: npt.NDArray[np.float64]) -> None:
+        """Ensure that there is one initial probability per state."""
+        if len(initial) != self.num_states:
+            raise ValueError(
+                "Length of initial state probabilities must match the number of states in the "
+                f"transition matrix; got {len(initial)} values for {self.num_states} states."
+            )
+
     @property
     def transition(self) -> npt.NDArray[np.float64]:
-        """Transition probability matrix."""
+        """Transition probability matrix.
+
+        After setting a matrix of another size, set the initial state
+        probabilities as well.
+        """
         return self.__transition
 
     @transition.setter
@@ -91,6 +101,9 @@ class MarkovChain(BaseSequenceProcess):
                 "Transition matrix must be a square matrix; "
                 f"got {values.shape[0]}x{values.shape[1]}."
             )
+
+        if np.any(values < 0):
+            raise ValueError("Transition probabilities must be nonnegative.")
 
         for row in values:
             if not np.isclose(np.sum(row), 1.0):
@@ -116,11 +129,10 @@ class MarkovChain(BaseSequenceProcess):
                 f"got {values.ndim} dimensions."
             )
 
-        if len(values) != len(self.transition):
-            raise ValueError(
-                "Length of initial state probabilities must match the number of states in the "
-                f"transition matrix; got {len(values)} values for {len(self.transition)} states."
-            )
+        self._check_length(values)
+
+        if np.any(values < 0):
+            raise ValueError(f"Initial state probabilities must be nonnegative; got {values}.")
 
         if not np.isclose(np.sum(values), 1.0):
             raise ValueError(f"Initial state probabilities must sum to 1; got {np.sum(values)}.")
@@ -130,11 +142,12 @@ class MarkovChain(BaseSequenceProcess):
     @property
     def num_states(self) -> int:
         """Number of states in the Markov chain."""
-        return self.__num_states
+        return len(self.transition)
 
     @override
     def sample(self, n: int) -> npt.NDArray[np.int64]:
         check_positive_integer(n=n)
+        self._check_length(self.initial)
 
         # Each step inverts the cumulative distribution of the current state
         # at a uniform variate, which is what Generator.choice does, without
@@ -155,6 +168,7 @@ class MarkovChain(BaseSequenceProcess):
     def _sample_paths(self, n: int, paths: int) -> npt.NDArray[np.int64]:
         check_positive_integer(n=n)
         check_positive_integer(n=paths, name="Number of paths")
+        self._check_length(self.initial)
 
         initial = _cumulative(self.initial)
         transition = np.array([_cumulative(row) for row in self.transition])
@@ -186,5 +200,9 @@ class MarkovChain(BaseSequenceProcess):
         return realizations
 
     @override
-    def sample_paths(self, n: int, paths: int, workers: int = 1) -> npt.NDArray[np.int64]:
-        return np.asarray(super().sample_paths(n, paths, workers), dtype=np.int64)
+    def sample_paths(
+        self, n: int, paths: int, workers: int = 1, *, antithetic: bool = False
+    ) -> npt.NDArray[np.int64]:
+        return np.asarray(
+            super().sample_paths(n, paths, workers, antithetic=antithetic), dtype=np.int64
+        )

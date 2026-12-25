@@ -53,8 +53,8 @@ Code written for ``stochastic`` needs the following changes to run on
 
 * The ``times(n)`` method was replaced by the ``times`` attribute, which
   holds the time values of the most recent realization.
-* ``sample_at()`` raises ``NotImplementedError`` on the processes which
-  cannot be sampled at specified times.
+* The processes which cannot be sampled at specified times either have no
+  ``sample_at()`` or raise ``NotImplementedError``.
 * The package ships type hints (``py.typed``).
 
 Behavior fixes
@@ -76,7 +76,7 @@ defects:
   :py:class:`~samplepaths.continuous.FractionalBrownianMotion` return the
   motion, like ``sample()``, instead of its increments.
 * The parameter ``t`` of the colored noises scales the realization, which
-  has a variance close to ``t / n``. It used to have no effect.
+  has the variance ``t / n``. It used to have no effect.
 * A volatility exponent of a diffusion process given as a function is called
   with the time instead of the value of the process.
 * The processes built on Brownian motion, such as the Wiener and the Bessel
@@ -84,7 +84,13 @@ defects:
   :py:class:`~samplepaths.continuous.BrownianMotion`, which changed their
   realizations when set.
 * :py:class:`~samplepaths.continuous.InverseGaussianProcess` follows a
-  change of its ``mean`` function on an instance.
+  change of its ``mean`` function on an instance. Its increments have the
+  inverse Gaussian distribution it documents and are positive; they used to
+  have too small a variance and could be negative. ``sample_at()`` returns one
+  value per time also when the first time is not zero.
+* ``BrownianExcursion.sample_at()`` has the distribution of the excursion at
+  any times. It used to be wrong for times which are not equally spaced, and
+  too low for a few equally spaced ones.
 * ``CauchyProcess.sample_at()`` no longer fails when its random time change
   makes a very large jump.
 * :py:class:`~samplepaths.continuous.VarianceGammaProcess` has the spread of

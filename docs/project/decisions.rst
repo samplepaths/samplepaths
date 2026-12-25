@@ -48,6 +48,36 @@ The interface
    Generating all realizations together draws the random numbers in another
    order. Asking for the same numbers would forbid most of the speed.
 
+**Antithetic sampling is an argument of sample_paths().** *(Proposed.)*
+   ``sample_paths(n, paths, antithetic=True)`` runs the process twice from
+   the same state of its generator, the second time with the normal numbers
+   mirrored. The alternative was a generator given to the process as ``rng``
+   which mirrors the second half of the numbers it returns. Such a generator
+   only sees the shape of one draw, and processes draw ``(paths, n)``,
+   ``(n, paths)`` or one step at a time, so it cannot tell which numbers
+   belong to the second half of the realizations. It would also have to know
+   how the work is split between threads, and it would change ``sample()``
+   without a visible sign.
+
+**Antithetic sampling is refused, never approximated.**
+   The mirrored run uses a generator which only gives normal numbers and
+   raises an error for any other kind, so a process needs no list of what it
+   supports. Repeating the other random numbers unchanged would give the
+   right distribution as well, but realizations which are only partly
+   antithetic. A process whose realizations do not change with the sign of
+   the numbers sets ``_even_in_normals`` and is refused as well, since its
+   pairs would be two copies.
+
+**Quasi-random numbers do not fit the mirrored generator.**
+   A point of a Sobol sequence belongs to one realization and needs one
+   dimension for each normal number of it. The process would have to say how
+   many numbers a realization takes and which axis of a draw holds them, which
+   none does today. The gain also depends on giving the first dimensions to
+   the coarse shape of the path, for example with a Brownian bridge, which is
+   another construction of each process. If it is added, it belongs beside
+   ``antithetic`` as an argument of ``sample_paths()`` for the few processes
+   which support it, not as a generator.
+
 **Several components are one array with a component axis.**
    ``(components, n + 1)`` from ``sample()`` and
    ``(paths, components, n + 1)`` from ``sample_paths()``, with the names in
@@ -73,6 +103,38 @@ The processes
    the price then uses the discretization of Andersen. It costs more per
    step than a normal variate.
 
+**The exact Heston price uses the gamma expansion.**
+   ``sample_exact()`` needs the integral of the variance over a step given
+   its two ends. Broadie and Kaya invert its characteristic function for
+   every draw, with complex Bessel functions whose branch has to be tracked.
+   The expansion of Glasserman and Kim needs only Poisson and gamma variates,
+   for all realizations and steps at once. Their Bessel variate is not drawn
+   either: it is the Poisson number of the mixture from which the variance at
+   the end of the step was drawn. Twenty terms are drawn, and more when the
+   step is longer than :math:`2 \pi / \kappa`, as the terms then decrease
+   later. The rest is one gamma variate with the same mean and variance.
+
+**The double Heston model is the product of two Heston models.**
+   Its two variances are independent, each with its own part of the price, so
+   the price is the product of two independent prices. It is generated that
+   way, which leaves one implementation of the scheme to maintain.
+
+**The factors of the two-factor Bergomi model are normalized.**
+   The weights are :math:`1 - \theta` and :math:`\theta`, scaled so that
+   ``volvol`` is the volatility of the variance, as in the book of Bergomi.
+   His paper of 2005 gives the first factor a weight of 1 and does not scale,
+   so that the volatility of the variance depends on every parameter. The
+   factors and the noise of the price are drawn from their joint distribution
+   over a step, so only the price depends on the size of the step.
+
+**BrownianExcursion.sample_at() does not use the method of sample().**
+   ``sample()`` rotates a bridge to start at its minimum, which needs equal
+   steps and is too low with few of them. ``sample_at()`` is the norm of
+   three independent bridges, which is exact at any times. Keeping the
+   rotation for equally spaced times would have kept their results for a
+   seed, but with 4 steps the mean halfway was 0.51 instead of 0.80, and the
+   distribution would jump when one time moves a little.
+
 **No Hull-White class with one factor.**
    It is the ``ExtendedVasicekProcess`` with a mean given as a function of
    time. A second class for the same equation would be two things to
@@ -83,6 +145,17 @@ The processes
    price model needs, and it is exact. ``stochastic-rs`` applies the Euler
    method to the equation, which for a Hurst parameter above 1/2 tends to a
    process whose logarithm is higher by a known term.
+
+**Correlated fractional Brownian motions share one Hurst parameter.**
+   With different ones the correlation has a limit below 1 which depends on
+   them (Amblard, Coeurjolly, Lavancier and Philippe, 2013). Below the limit
+   the process exists, but the circulant matrix of the Davies-Harte method
+   can still have negative eigenvalues near it: with a Hurst parameter of
+   0.99 beside a smaller one, the squared correlation was up to 9% too high
+   for the matrix. Drawing from the full covariance matrix instead would be
+   exact, but it is a second algorithm whose time grows with the cube of the
+   number of steps. With one Hurst parameter every
+   correlation matrix is allowed and the existing noise is reused.
 
 **The rough models are limited to a Hurst parameter of 1/2.**
    Above it the variance is smoother than that of the classical models, which

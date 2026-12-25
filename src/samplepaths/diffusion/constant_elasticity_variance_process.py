@@ -21,7 +21,10 @@ class ConstantElasticityVarianceProcess(DiffusionProcess):
 
         dX_t = \mu X_t dt + \sigma X_t^\gamma dW_t
 
-    Realizations are generated using the Euler-Maruyama method.
+    Realizations are generated using the Euler-Maruyama method. A step can go
+    below zero, where a fractional :math:`\gamma` gives ``nan``, and with
+    :math:`\gamma > 1` a realization can overflow. Smaller time steps or a
+    smaller volatility make both less likely.
 
     .. note::
 
@@ -76,5 +79,5 @@ class ConstantElasticityVarianceProcess(DiffusionProcess):
 
     @drift.setter
     def drift(self, value: float) -> None:
-        check_numeric(value=value, name="Drift coefficient.")
+        check_numeric(value=value, name="Drift coefficient")
         self.speed = -value

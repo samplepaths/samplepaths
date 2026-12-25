@@ -38,22 +38,9 @@ class RandomWalk(BaseSequenceProcess):
         rng: Generator | None = None,
     ) -> None:
         super().__init__(rng=rng)
-        self.steps = steps or [-1.0, 1.0]
-
-        length = len(self.steps)
-        if length < 1:
-            raise ValueError("Steps must have at least one element.")
-
-        if weights is None:
-            self.weights = [1.0 for _ in self.steps]
-            self.p = [1.0 / length for _ in self.steps]
-        else:
-            if len(weights) != length:
-                raise ValueError("Steps and probabilities must have same length.")
-
-            self.weights = weights
-            total = sum(weights)
-            self.p = [1.0 * w / total for w in weights]
+        self.steps = [-1.0, 1.0] if steps is None else steps
+        self.weights = [1.0 for _ in self.steps] if weights is None else weights
+        self._check_lengths()
 
     def __str__(self) -> str:
         return f"Random walk steps = {self.steps} and weights = {self.weights}"
@@ -61,18 +48,37 @@ class RandomWalk(BaseSequenceProcess):
     def __repr__(self) -> str:
         return f"RandomWalk(steps={self.steps}, weights={self.weights})"
 
+    def _check_lengths(self) -> None:
+        """Ensure that there is one weight per step.
+
+        The steps and the weights are set one after the other, so this is
+        checked when both are used, and not when one of them is set.
+        """
+        if len(self.steps) != len(self.p):
+            raise ValueError(
+                "Steps and weights must have the same length; "
+                f"got {len(self.steps)} steps and {len(self.p)} weights."
+            )
+
     @property
     def p(self) -> npt.NDArray[np.float64]:
-        """Step probabilities, normalized from :py:attr:`weights`."""
+        """Step probabilities, normalized from :py:attr:`weights`.
+
+        Setting them sets the weights to the same values.
+        """
         return self.__p
 
     @p.setter
     def p(self, values: list[float] | npt.NDArray[np.float64]) -> None:
         self.__p = np.array(values, dtype=np.float64, copy=True)
+        self.__weights = self.__p.copy()
 
     @property
     def steps(self) -> npt.NDArray[np.float64]:
-        """Possible steps."""
+        """Possible steps.
+
+        After setting another number of steps, set as many weights.
+        """
         return self.__steps
 
     @steps.setter
@@ -80,11 +86,17 @@ class RandomWalk(BaseSequenceProcess):
         for i, value in enumerate(values):
             check_numeric(value=value, name=f"Step values[{i}] = {value}")
 
+        if len(values) < 1:
+            raise ValueError("Steps must have at least one element.")
+
         self.__steps = np.array(values, dtype=np.float64, copy=True)
 
     @property
     def weights(self) -> npt.NDArray[np.float64]:
-        """Step weights provided."""
+        """Step weights provided.
+
+        Setting them updates the step probabilities.
+        """
         return self.__weights
 
     @weights.setter
@@ -92,6 +104,11 @@ class RandomWalk(BaseSequenceProcess):
         for i, value in enumerate(values):
             check_nonnegative_number(value=value, name=f"Weight values[{i}] = {value}")
 
+        total = sum(values)
+        if total <= 0:
+            raise ValueError("At least one of the weights must be positive.")
+
+        self.p = [1.0 * value / total for value in values]
         self.__weights = np.array(values, dtype=np.float64, copy=True)
 
     def _sample_random_walk(self, n: int) -> npt.NDArray[np.float64]:
@@ -106,6 +123,7 @@ class RandomWalk(BaseSequenceProcess):
     def _sample_random_walk_increments(self, n: int) -> npt.NDArray[np.float64]:
         """Generate a sample of random walk increments."""
         check_positive_integer(n=n)
+        self._check_lengths()
         return self.rng.choice(self.steps, p=self.p, size=n)
 
     def sample_increments(self, n: int) -> npt.NDArray[np.float64]:
@@ -120,6 +138,7 @@ class RandomWalk(BaseSequenceProcess):
     def _sample_paths(self, n: int, paths: int) -> npt.NDArray[np.float64]:
         check_positive_integer(n=n)
         check_positive_integer(n=paths, name="Number of paths")
+        self._check_lengths()
 
         increments = self.rng.choice(self.steps, p=self.p, size=(paths, n))
         return np.concatenate(

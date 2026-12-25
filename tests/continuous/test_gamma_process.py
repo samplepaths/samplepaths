@@ -125,3 +125,42 @@ def test_gamma_process_sample_at_values(
     times = np.linspace(0, t, n + 1)
     samples_at = instance.sample_at(times=times)
     np.testing.assert_allclose(samples_at, expected, rtol=1e-6)
+
+
+@pytest.mark.parametrize(
+    "name, value, expected",
+    [
+        # mean, variance, rate and scale, from 0.5, 0.125, 2 and 4
+        ("rate", 8.0, (2.0, 0.5, 8.0, 4.0)),
+        ("scale", 2.0, (1.0, 0.5, 2.0, 2.0)),
+        ("mean", 1.0, (1.0, 0.125, 8.0, 8.0)),
+        ("variance", 0.25, (0.5, 0.25, 1.0, 2.0)),
+    ],
+)
+def test_gamma_process_change_updates_both_parametrizations(
+    name: str,
+    value: float,
+    expected: tuple[float, ...],
+) -> None:
+    instance = ProcessType(rate=2.0, scale=4.0, rng=np.random.default_rng(1))
+    setattr(instance, name, value)
+
+    parameters = (instance.mean, instance.variance, instance.rate, instance.scale)
+    np.testing.assert_allclose(parameters, expected)
+
+    # The changed process samples like a new one with the same parameters.
+    fresh = ProcessType(mean=expected[0], variance=expected[1], rng=np.random.default_rng(1))
+    np.testing.assert_allclose(instance.sample(10), fresh.sample(10))
+
+
+@pytest.mark.parametrize("name", ["mean", "variance", "rate", "scale"])
+@pytest.mark.parametrize(
+    "value, error_type", [(0, ValueError), (-1.0, ValueError), ("a", TypeError)]
+)
+def test_gamma_process_invalid_change_is_not_made(name: str, value: Any, error_type: type) -> None:
+    instance = ProcessType(rate=2.0, scale=4.0)
+    with pytest.raises(error_type):
+        setattr(instance, name, value)
+
+    assert (instance.mean, instance.variance) == (0.5, 0.125)
+    assert (instance.rate, instance.scale) == (2.0, 4.0)

@@ -69,6 +69,9 @@ class BrownianBridge(BrownianBase):
     ) -> npt.NDArray[np.float64]:
         """Generate a realization of a Brownian bridge at times."""
         bm = self._sample_brownian_motion_at(times)
+        if times[-1] == 0:
+            return bm
+
         ret = bm + np.array(times) * (self.b - bm[-1]) / times[-1]
 
         assert isinstance(ret, np.ndarray)

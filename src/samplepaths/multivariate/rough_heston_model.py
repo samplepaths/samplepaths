@@ -134,6 +134,32 @@ class RoughHestonModel(HestonModel):
         return realizations
 
     @override
+    def sample_exact(self, n: int, initial: float = 1.0) -> NoReturn:
+        """Raise an error: there is no exact method for a rough variance.
+
+        :param n: the number of increments
+        :param initial: the price at time zero
+        :raises NotImplementedError: always
+        """
+        raise NotImplementedError(
+            "RoughHestonModel has no exact method. Use the sample or sample_paths method."
+        )
+
+    @override
+    def sample_paths_exact(
+        self, n: int, paths: int, initial: float = 1.0, workers: int = 1
+    ) -> NoReturn:
+        """Raise an error: there is no exact method for a rough variance.
+
+        :param n: the number of increments
+        :param paths: the number of realizations
+        :param initial: the price at time zero
+        :param workers: the number of threads
+        :raises NotImplementedError: always
+        """
+        self.sample_exact(n, initial)
+
+    @override
     def sample_at(self, times: npt.ArrayLike) -> NoReturn:
         """Raise an error: the scheme needs equal steps.
 
