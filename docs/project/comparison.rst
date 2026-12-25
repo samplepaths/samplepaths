@@ -17,7 +17,7 @@ Where it fits
      - What it is
      - Choose it when
    * - ``samplepaths``
-     - 70 named processes in Python on ``numpy``; typed; reproducible
+     - 76 named processes in Python on ``numpy``; typed; reproducible
        results checked between versions
      - you want readable, dependency-light code, exact reproducibility, or a
        maintained replacement for ``stochastic``
@@ -59,7 +59,7 @@ Do the two packages agree?
 --------------------------
 
 The two use different random number generators, so what can be compared is
-the distribution of their results. :doc:`/project/comparison/agreement` compares 43
+the distribution of their results. :doc:`/project/comparison/agreement` compares 45
 quantities with a Kolmogorov-Smirnov test and finds no difference beyond
 what chance explains. The first comparison showed two processes of
 ``samplepaths`` to be wrong; both are fixed.
@@ -75,21 +75,21 @@ What the numbers do not show
   wherever ``numpy`` and ``scipy`` do. A package with a compiled core needs a
   wheel for the platform and the Python version, or a Rust toolchain.
 * **Reading the algorithm.** Every process is one Python module.
-* **Coverage.** ``stochastic-rs`` has more than 30 models which ``samplepaths``
-  does not have: further jump and Lévy processes, multi-factor
-  stochastic volatility models, term-structure models of interest rates and
-  correlated fractional processes. ``samplepaths`` has the Chinese
+* **Coverage.** ``stochastic-rs`` still has models which ``samplepaths`` does not
+  have: further jump and Lévy processes, further stochastic volatility models
+  and term-structure models of interest rates. ``samplepaths`` has the Chinese
   restaurant, the Dirichlet and the Moran processes, the Markov chain, the
   Bessel processes, the Brownian bridge, excursion and meander, the colored
   noises, the multifractional Brownian motion, the asymmetric GARCH model
   with a shift, correlated Brownian motions in any number and exact sampling
-  of the square-root processes, which ``stochastic-rs`` does not list.
+  of the square-root processes and of the Heston price, which ``stochastic-rs`` does not list.
 
 What was added, and what is left
 --------------------------------
 
 The models which ``stochastic-rs`` had and ``samplepaths`` lacked were added
-in six batches, each compared with ``stochastic-rs`` as above:
+in batches. The first six were compared with ``stochastic-rs`` as above, the
+seventh with exact formulas:
 
 1. jump processes, and diffusions on an interval or for a population
 2. time series models
@@ -99,6 +99,9 @@ in six batches, each compared with ``stochastic-rs`` as above:
    of the Cox-Ingersoll-Ross process
 6. the rough Bergomi and the rough Heston models, the second checked
    against its characteristic function instead
+7. the bilateral gamma, CGMY and tempered stable processes, the double Heston
+   and the two-factor Bergomi models, and correlated fractional Brownian
+   motions
 
 What may come next is on the :doc:`roadmap`. Option pricing, calibration and
 statistical tests, which ``stochastic-rs`` offers beyond simulation, are not
@@ -107,5 +110,6 @@ planned; see :doc:`decisions`.
 .. toctree::
    :hidden:
 
+   comparison/article
    comparison/speed
    comparison/agreement
