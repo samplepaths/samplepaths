@@ -40,8 +40,7 @@ The shape of a realization
 --------------------------
 
 A realization is a two-dimensional array with one component per row. The
-attribute ``components`` names the rows, and ``times`` holds the time values
-they share.
+attribute ``components`` names the rows, and ``times`` holds their times.
 
 .. code-block:: python
 
@@ -85,8 +84,7 @@ Give one number for two motions, or a correlation matrix for more.
     motions = three.sample(1000)  # shape (3, 1001)
 
 They are the building block of models with several sources of randomness.
-Correlated geometric Brownian motions, for a basket of assets, are their
-exponentials:
+Their exponentials are correlated geometric Brownian motions:
 
 .. code-block:: python
 
@@ -140,8 +138,7 @@ The variance is drawn from its exact distribution at each step, so it is
 never negative and does not depend on the number of steps. The price uses
 the discretization of Andersen, whose error is small even for a few steps
 per year. ``sample_with_initial(n, initial)`` and
-``sample_paths_with_initial(n, paths, initial)`` choose the initial price,
-which is 1 otherwise.
+``sample_paths_with_initial(n, paths, initial)`` choose the initial price.
 
 .. code-block:: python
 
