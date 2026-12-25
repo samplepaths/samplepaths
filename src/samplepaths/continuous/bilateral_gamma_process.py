@@ -12,6 +12,9 @@ from .levy_process import LevyProcess
 class BilateralGammaProcess(LevyProcess):
     r"""Bilateral gamma process.
 
+    .. image:: /_static/bilateral_gamma_process.png
+        :scale: 50%
+
     The difference of two independent gamma processes, one for the jumps up
     and one for the jumps down,
 

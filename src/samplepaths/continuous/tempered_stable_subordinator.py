@@ -13,6 +13,9 @@ from .levy_process import LevyProcess
 class TemperedStableSubordinator(LevyProcess):
     r"""Tempered stable subordinator.
 
+    .. image:: /_static/tempered_stable_subordinator.png
+        :scale: 50%
+
     An increasing process which moves by jumps only. A jump of the size
     :math:`x > 0` has the intensity
     :math:`c e^{-\lambda x} x^{-1-\alpha}`, so the process has the Laplace

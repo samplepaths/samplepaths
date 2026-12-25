@@ -33,3 +33,8 @@ Bibliographical Sources
 * Longstaff, Francis A., and Eduardo S. Schwartz. "Interest rate volatility and the term structure: A two-factor general equilibrium model." The Journal of Finance 47, no. 4 (1992): 1259-1282.
 * Hull, John, and Alan White. "Numerical procedures for implementing term structure models II: Two-factor models." The Journal of Derivatives 2, no. 2 (1994): 37-48.
 * Glasserman, Paul. Monte Carlo methods in financial engineering. Springer, 2004.
+* Baeumer, Boris, and Mark M. Meerschaert. "Tempered stable Lévy motion and transient super-diffusion." Journal of Computational and Applied Mathematics 233, no. 10 (2010): 2438-2448.
+* Carr, Peter, Hélyette Geman, Dilip B. Madan, and Marc Yor. "The fine structure of asset returns: An empirical investigation." The Journal of Business 75, no. 2 (2002): 305-332.
+* Chambers, John M., Colin L. Mallows, and B. W. Stuck. "A method for simulating stable random variables." Journal of the American Statistical Association 71, no. 354 (1976): 340-344.
+* Kanter, Marek. "Stable densities under change of scale and total variation inequalities." The Annals of Probability 3, no. 4 (1975): 697-707.
+* Küchler, Uwe, and Stefan Tappe. "Bilateral gamma distributions and processes in financial mathematics." Stochastic Processes and their Applications 118, no. 2 (2008): 261-283.

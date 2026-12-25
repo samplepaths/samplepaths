@@ -13,6 +13,9 @@ from .levy_process import LevyProcess
 class CGMYProcess(LevyProcess):
     r"""CGMY process, a tempered stable process.
 
+    .. image:: /_static/cgmy_process.png
+        :scale: 50%
+
     The process of Carr, Geman, Madan and Yor moves by jumps only. A jump of
     the size :math:`x` has the intensity
 
