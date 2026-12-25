@@ -29,6 +29,10 @@ from samplepaths.discrete import MarkovChain as ProcessType
             [[0.5, 0.25], [0.5, 0.5]],
             ValueError,
         ),
+        (
+            [[1.5, -0.5], [0.5, 0.5]],
+            ValueError,
+        ),
     ],
 )
 def test_markov_chain_invalid_transition(
@@ -75,6 +79,11 @@ def test_markov_chain_invalid_transition(
         (
             [[0.5, 0.5], [0.5, 0.5]],
             [0.5, 0.25],
+            ValueError,
+        ),
+        (
+            [[0.5, 0.5], [0.5, 0.5]],
+            [1.5, -0.5],
             ValueError,
         ),
     ],
@@ -140,3 +149,18 @@ def test_markov_chain_sample_values(
 
     samples = instance.sample(n=n)
     np.testing.assert_allclose(samples, expected, rtol=1e-6)
+
+
+def test_markov_chain_transition_of_another_size() -> None:
+    instance = ProcessType()
+    instance.transition = np.eye(3)
+    assert instance.num_states == 3
+
+    # The initial probabilities are still those of two states.
+    with pytest.raises(ValueError, match="number of states"):
+        instance.sample(4)
+    with pytest.raises(ValueError, match="number of states"):
+        instance.sample_paths(4, 2)
+
+    instance.initial = np.array([0.0, 0.0, 1.0])
+    np.testing.assert_array_equal(instance.sample(4), [2, 2, 2, 2])

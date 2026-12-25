@@ -103,6 +103,7 @@ class EulerMaruyamaProcess(GaussianNoise):
         initial: float,
     ) -> npt.NDArray[np.float64]:
         """Generate several realizations from an initial value."""
+        check_positive_integer(n=n, name="Number of increments")
         x0 = self._check_initial(initial)
 
         delta_t = 1.0 * self.t / n

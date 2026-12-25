@@ -7,7 +7,6 @@ from numpy.random import Generator
 from .._compat import override
 from ..base import BaseProcess
 from ..utils.validation import (
-    check_nonnegative_number,
     check_positive_integer,
     check_positive_number,
 )
@@ -25,7 +24,7 @@ class PoissonProcess(BaseProcess):
     variables occur.
 
     :param rate: the parameter :math:`\lambda` which defines the rate of
-        occurrences of the process
+        occurrences of the process, a positive number
     :param rng: a custom random number generator
     """
 
@@ -54,7 +53,7 @@ class PoissonProcess(BaseProcess):
 
     @rate.setter
     def rate(self, value: float) -> None:
-        check_nonnegative_number(value=value, name="Arrival rate")
+        check_positive_number(value=value, name="Arrival rate")
 
         self.__rate = value
 

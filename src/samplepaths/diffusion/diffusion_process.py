@@ -172,6 +172,7 @@ class DiffusionProcess(GaussianNoise):
 
     def _sample_paths_from(self, n: int, paths: int, initial: float) -> npt.NDArray[np.float64]:
         """Generate several realizations of a diffusion process."""
+        check_positive_integer(n=n, name="Number of increments")
         check_numeric(value=initial, name="Initial")
 
         delta_t = 1.0 * self.t / n

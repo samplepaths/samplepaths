@@ -210,3 +210,12 @@ def test_diffusion_process_parameter_change_after_construction() -> None:
         rng=np.random.default_rng(5),
     )
     np.testing.assert_array_equal(samples, fresh.sample(n=50))
+
+
+@pytest.mark.parametrize("n", [0, -1])
+def test_sample_paths_invalid_number_of_increments(n: int) -> None:
+    instance = ProcessType()
+    with pytest.raises(ValueError, match="Number of increments"):
+        instance.sample_paths(n, 3)
+    with pytest.raises(ValueError, match="Number of increments"):
+        instance.sample_paths_with_initial(n, 3, 0.5)
