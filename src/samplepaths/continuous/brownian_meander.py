@@ -104,6 +104,9 @@ class BrownianMeander(BrownianBridge):
         bridge_2 = self._sample_brownian_bridge_at(times)
         bridge_3 = self._sample_brownian_bridge_at(times)
 
+        if times[-1] == 0:
+            return np.zeros(len(times))
+
         ret = np.sqrt((b * times / times[-1] + bridge_1) ** 2 + bridge_2**2 + bridge_3**2)
 
         assert isinstance(ret, np.ndarray)

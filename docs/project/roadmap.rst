@@ -38,6 +38,25 @@ Known defects
   the address of a function, and the named colored noises the name of their
   base class.
 
+* **The Brownian excursion of** ``sample()`` **is too low with few steps**, by
+  about 8% halfway with 100 of them. ``sample_at()`` is exact; a
+  ``sample_exact()`` could use the same method.
+* **A negative volatility is accepted** by the diffusion processes, although
+  not by the Brownian motions.
+* **The discrete processes accept positional parameters**, against the rule
+  that they are keyword-only.
+* **The scale of the Cauchy process** is :math:`t / \sqrt{2}` instead of
+  :math:`t`. Its documentation should say so.
+
+Tests
+-----
+
+* **Compare more processes with theory.** The tests of about 20 classes, such
+  as the gamma, the Poisson and the Cauchy process, the Markov chain and the
+  random walk, check only shapes and seeded values, which would not show a
+  wrong mean or variance. This is how the errors of the inverse Gaussian
+  process remained unnoticed.
+
 Models
 ------
 

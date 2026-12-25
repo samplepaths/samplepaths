@@ -86,6 +86,8 @@ class VectorProcess(BaseTimeProcess):
         eigenvalues, eigenvectors = np.linalg.eigh(matrix)
         if eigenvalues.min() < -1e-10:
             raise ValueError("Correlation matrix must not have a negative eigenvalue.")
+        # A changed element would not be checked, nor change the factor.
+        matrix.setflags(write=False)
         return matrix, eigenvectors * np.sqrt(np.clip(eigenvalues, 0.0, None))
 
     @staticmethod

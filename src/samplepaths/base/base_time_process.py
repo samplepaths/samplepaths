@@ -69,7 +69,7 @@ class BaseTimeProcess(BaseProcess):
 
     @property
     def times(self) -> npt.NDArray[np.float64]:
-        """Time values of the most recent realization.
+        """Time values of the most recent realization of ``sample()``.
 
         Holds ``n + 1`` equally spaced values on the interval :math:`[0,t]`.
 

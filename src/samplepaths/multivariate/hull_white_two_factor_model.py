@@ -45,7 +45,8 @@ class HullWhiteTwoFactorModel(VectorProcess):
     all steps are computed with array operations. ``sample_at`` draws both
     from their exact distribution. The Euler-Maruyama method needs time steps
     which are short compared with :math:`1 / a` and :math:`1 / b`, and is
-    unstable for steps longer than twice that; ``sample_at`` is not.
+    unstable for steps longer than twice that; ``sample_at`` is not. A drift
+    which is a function is evaluated at the end of each step.
 
     :param speed: the speed of reversion of the rate, or :math:`a` above
     :param drift: the drift, or :math:`\theta_t`: a number or a function of

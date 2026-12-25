@@ -53,8 +53,8 @@ Code written for ``stochastic`` needs the following changes to run on
 
 * The ``times(n)`` method was replaced by the ``times`` attribute, which
   holds the time values of the most recent realization.
-* ``sample_at()`` raises ``NotImplementedError`` on the processes which
-  cannot be sampled at specified times.
+* The processes which cannot be sampled at specified times either have no
+  ``sample_at()`` or raise ``NotImplementedError``.
 * The package ships type hints (``py.typed``).
 
 Behavior fixes

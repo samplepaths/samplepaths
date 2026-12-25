@@ -6,7 +6,11 @@ from numpy.random import Generator
 
 from .._compat import override
 from .._times import steps_from_zero
-from ..utils.validation import check_nonnegative_number, check_positive_number
+from ..utils.validation import (
+    check_nonnegative_number,
+    check_numeric,
+    check_positive_number,
+)
 from ._sabr_model.euler import euler_forwards
 from .vector_process import VectorProcess
 
@@ -138,6 +142,8 @@ class SABRModel(VectorProcess):
         """Check an initial forward and return it as a float."""
         if self.beta != 0:
             check_positive_number(value=initial, name="Initial")
+        else:
+            check_numeric(value=initial, name="Initial")
         return float(initial)
 
     def _values(
